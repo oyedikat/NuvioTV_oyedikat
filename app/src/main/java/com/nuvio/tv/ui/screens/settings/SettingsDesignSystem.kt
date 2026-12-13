@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.components.brandWordmarkScale
+
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.annotation.RawRes
@@ -296,7 +298,7 @@ internal fun SettingsBrandPanel(
             contentDescription = stringResource(R.string.cd_nuvio_logo),
             modifier = Modifier
                 .fillMaxWidth(0.9f)
-                .height(72.dp),
+                .height(72.dp * brandWordmarkScale()),
             contentScale = ContentScale.Fit
         )
 

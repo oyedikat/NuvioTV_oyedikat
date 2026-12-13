@@ -1,5 +1,7 @@
 package com.nuvio.tv
 
+import com.nuvio.tv.ui.components.brandWordmarkScale
+
 import com.nuvio.tv.ui.util.isRtlLayout
 import android.content.Context
 import android.content.Intent
@@ -1799,7 +1801,7 @@ private fun LegacySidebarScaffold(
                                     contentDescription = stringResource(R.string.app_name),
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(42.dp)
+                                        .height(42.dp * brandWordmarkScale())
                                 )
                             }
                         }

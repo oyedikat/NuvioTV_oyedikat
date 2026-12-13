@@ -1,5 +1,7 @@
 package com.nuvio.tv
 
+import com.nuvio.tv.ui.components.brandWordmarkScale
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -181,8 +183,8 @@ internal fun ModernSidebarBlurPanel(
                 BrandWordmark(
                     contentDescription = stringResource(R.string.app_name),
                     modifier = Modifier
-                        .fillMaxWidth(0.72f)
-                        .height(36.dp),
+                        .fillMaxWidth(if (brandWordmarkScale() > 1f) 0.9f else 0.72f)
+                        .height(36.dp * brandWordmarkScale()),
                     alpha = sidebarLabelAlpha
                 )
             }
