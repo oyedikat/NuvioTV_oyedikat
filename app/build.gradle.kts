@@ -376,6 +376,11 @@ androidComponents {
     // "Nuvio Alpha": the fork's release installs next to the official app.
     onVariants(selector().withBuildType("release").withFlavor("distribution" to "full")) { variant ->
         variant.applicationId.set("com.nuvio.tv.alpha")
+        // Own version code so launchers refresh artwork and every Alpha build updates the last one.
+        val alphaBuild = (project.findProperty("alphaBuild") as String?)?.toIntOrNull() ?: 2
+        variant.outputs.forEach { output ->
+            output.versionCode.set((android.defaultConfig.versionCode ?: 1) * 100 + alphaBuild)
+        }
     }
     // Only the full flavor ships the in-app updater.
     onVariants(selector().withFlavor("distribution" to "full")) { variant ->
