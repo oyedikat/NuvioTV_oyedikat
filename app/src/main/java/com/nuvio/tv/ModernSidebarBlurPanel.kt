@@ -117,8 +117,11 @@ internal fun ModernSidebarBlurPanel(
             // Frosted glass: tinted with the accent at the top, clearer towards the bottom.
             val top = androidx.compose.ui.graphics.lerp(baseColor, accent, 0.16f)
             val bottom = androidx.compose.ui.graphics.lerp(baseColor, accent, 0.05f)
-            val alpha = if (blurEnabled) 0.62f else 0.84f
-            Brush.verticalGradient(listOf(top.copy(alpha = alpha), bottom.copy(alpha = alpha + 0.06f)))
+            // Without real blur (Android 11 and older) the panel must be nearly opaque,
+            // or the hero text behind it shows through the menu labels.
+            val realBlur = blurEnabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+            val alpha = if (realBlur) 0.7f else 0.93f
+            Brush.verticalGradient(listOf(top.copy(alpha = alpha), bottom.copy(alpha = (alpha + 0.05f).coerceAtMost(1f))))
         }
     }
     val panelBorderColor = remember(isAmoledBlack, blurEnabled, borderBase) {

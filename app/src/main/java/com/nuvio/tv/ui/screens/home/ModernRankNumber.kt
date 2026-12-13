@@ -35,7 +35,8 @@ internal fun ModernRankedCard(
     val accent = NuvioTheme.colors.Secondary
     val background = NuvioTheme.colors.Background
     val density = LocalDensity.current
-    val digitWidth = cardHeight * if (rank >= 10) 0.62f else 0.42f
+    // Two digits need about twice the room of one, or "10" spills onto the previous card.
+    val digitWidth = cardHeight * if (rank >= 10) 0.9f else 0.42f
     val fontSize = with(density) { (cardHeight * 1.02f).toSp() }
     val strokePx = with(density) { (cardHeight * 0.018f).toPx() }.coerceAtLeast(2f)
     val outline = remember(fontSize, strokePx, accent) {
