@@ -205,6 +205,13 @@ private fun ModernContinueWatchingRowItem(
         isCardFocusedRef = isCardFocusedRef
     )
 
+    if (isCardFocused) {
+        val artwork = when (item) {
+            is ContinueWatchingItem.InProgress -> item.originalPoster ?: item.progress.poster ?: item.progress.backdrop
+            is ContinueWatchingItem.NextUp -> item.originalPoster ?: item.info.poster ?: item.info.backdrop
+        }
+        com.nuvio.tv.ui.theme.PosterAccentEffect(imageUrl = artwork, settleMillis = 0L)
+    }
     ContinueWatchingCard(
         item = item,
         onClick = onClick,
@@ -1327,12 +1334,11 @@ private fun ModernCarouselCard(
     val ringWidth = NuvioTheme.spacing.xxs
     // Only the focused card reads the live accent, so an accent change redraws one
     // card instead of every card on screen.
-    val focusRingBorder = if (catalogGlowActive && collectionFocusedState?.value == true) {
-        val accentBrush = NuvioTheme.colors.accentFocusRingBrush()
-        remember(accentBrush, ringWidth) { androidx.compose.foundation.BorderStroke(ringWidth, accentBrush) }
-    } else {
-        NuvioTheme.focusRing.border(ringWidth)
-    }
+    val accentFollowsFocus = posterGlowEnabled && (catalogGlowActive || isCollectionFolder)
+    val focusRingBorder = com.nuvio.tv.ui.theme.accentFocusBorder(
+        ringWidth,
+        accentFollowsFocus && collectionFocusedState?.value == true
+    )
     val titleMedium = MaterialTheme.typography.titleMedium
     val backgroundPainter = remember(backgroundCardColor) { ColorPainter(backgroundCardColor) }
     val focusedBorder = remember(cardShape, focusRingBorder) {
@@ -1367,9 +1373,9 @@ private fun ModernCarouselCard(
     }
     // The accent follows the poster in focus right away; the hero catches up later
     // with the same artwork, so the colour does not change twice.
-    if (catalogGlowActive && collectionFocusedState?.value == true) {
+    if (accentFollowsFocus && collectionFocusedState?.value == true) {
         com.nuvio.tv.ui.theme.PosterAccentEffect(
-            imageUrl = item.heroPreview.poster ?: item.heroPreview.backdrop,
+            imageUrl = item.heroPreview.poster ?: item.heroPreview.backdrop ?: imageUrl,
             settleMillis = 0L
         )
     }

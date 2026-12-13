@@ -699,7 +699,7 @@ fun ContinueWatchingCard(
             Border.None
         } else {
             Border(
-                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                border = com.nuvio.tv.ui.theme.accentFocusBorder(NuvioTheme.spacing.xxs, isFocused),
                 shape = cwCardShape
             )
         }
@@ -767,7 +767,7 @@ fun ContinueWatchingCard(
                     .then(
                         if (textBelowArtwork && isFocused) {
                             Modifier.border(
-                                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                                border = com.nuvio.tv.ui.theme.accentFocusBorder(NuvioTheme.spacing.xxs, true),
                                 shape = cwClipShape
                             )
                         } else {

@@ -53,6 +53,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -2969,14 +2970,32 @@ private fun PlayerControlsOverlay(
                         uiState.title
                     }
 
-                    Text(
-                        text = displayName,
-                        modifier = Modifier.reportRightEdge("name", titleRights),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = Color.White,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    // Show the title's logo when there is one; the name stays as fallback.
+                    val logoUrl = uiState.logo?.takeIf { it.isNotBlank() }
+                    var logoFailed by remember(logoUrl) { mutableStateOf(false) }
+                    if (logoUrl != null && !logoFailed) {
+                        coil3.compose.AsyncImage(
+                            model = logoUrl,
+                            contentDescription = displayName,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                            alignment = Alignment.CenterStart,
+                            onError = { logoFailed = true },
+                            modifier = Modifier
+                                .padding(bottom = NuvioTheme.spacing.xs)
+                                .height(64.dp)
+                                .widthIn(max = 360.dp)
+                                .reportRightEdge("name", titleRights)
+                        )
+                    } else {
+                        Text(
+                            text = displayName,
+                            modifier = Modifier.reportRightEdge("name", titleRights),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
 
                     if (uiState.currentSeason != null && uiState.currentEpisode != null) {
                         val seasonEpisodeCode = stringResource(

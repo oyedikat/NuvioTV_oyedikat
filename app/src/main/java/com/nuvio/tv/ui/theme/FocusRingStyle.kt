@@ -56,3 +56,16 @@ internal fun createFocusRingStyle(palette: ThemeColorPalette): NuvioFocusRingSty
 
 internal fun createFocusRingStyle(palette: State<ThemeColorPalette>): NuvioFocusRingStyle =
     NuvioFocusRingStyle { palette.value }
+
+/**
+ * Focus ring for a card: in the live poster accent while [isFocused], otherwise the
+ * theme ring. Only focused cards read the accent, so accent changes stay cheap.
+ */
+@androidx.compose.runtime.Composable
+fun accentFocusBorder(width: Dp, isFocused: Boolean): BorderStroke =
+    if (isFocused) {
+        val brush = NuvioTheme.colors.accentFocusRingBrush()
+        androidx.compose.runtime.remember(brush, width) { BorderStroke(width, brush) }
+    } else {
+        NuvioTheme.focusRing.border(width)
+    }

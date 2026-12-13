@@ -155,6 +155,10 @@ class NuvioColorScheme(
      */
     fun accentFocusRingBrush(): androidx.compose.ui.graphics.Brush =
         createThemeBrush(accentPalette.focusRingGradient)
+
+    /** Accent gradient brush in the live accent, for badges and highlights. */
+    fun accentBrush(): androidx.compose.ui.graphics.Brush =
+        createThemeBrush(accentPalette.accentGradient)
     val FocusBackground = basePalette.focusBackground
     val FocusContent = NuvioPrimitives.white
     val FocusScrim = NuvioPrimitives.black.copy(alpha = 0.32f)
