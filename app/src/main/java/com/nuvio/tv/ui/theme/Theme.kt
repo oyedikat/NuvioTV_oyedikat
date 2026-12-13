@@ -77,7 +77,7 @@ fun NuvioTheme(
         }
     }
     val palette = basePalette
-    val focusRingStyle = androidx.compose.runtime.remember(accentPalette) { createFocusRingStyle(accentPalette) }
+    val focusRingStyle = androidx.compose.runtime.remember(basePalette) { createFocusRingStyle(basePalette) }
     val colorScheme = androidx.compose.runtime.remember(basePalette, amoledMode, amoledSurfacesMode, accentPalette) {
         NuvioColorScheme(
             palette = basePalette,

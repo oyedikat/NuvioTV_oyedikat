@@ -145,8 +145,10 @@ class NuvioColorScheme(
     val TextDisabled = NuvioPrimitives.neutral700
     val TextInverse = NuvioPrimitives.neutral925
 
-    val FocusRing get() = accentPalette.focusRing
-    val FocusBackground get() = accentPalette.focusBackground
+    // Every card reads the ring colours: they stay on the theme so a poster accent
+    // change does not recompose all visible cards.
+    val FocusRing = basePalette.focusRing
+    val FocusBackground = basePalette.focusBackground
     val FocusContent = NuvioPrimitives.white
     val FocusScrim = NuvioPrimitives.black.copy(alpha = 0.32f)
 
