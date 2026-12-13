@@ -35,6 +35,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Button
@@ -926,13 +928,23 @@ private fun HomeRowStyleDialog(
         com.nuvio.tv.domain.model.HomeRowStyle.TOP10_PORTRAIT to R.string.home_row_style_top10_portrait,
         com.nuvio.tv.domain.model.HomeRowStyle.TOP10_LANDSCAPE to R.string.home_row_style_top10_landscape,
         com.nuvio.tv.domain.model.HomeRowStyle.TIMELINE to R.string.home_row_style_timeline,
-        com.nuvio.tv.domain.model.HomeRowStyle.TIMELINE_LANDSCAPE to R.string.home_row_style_timeline_landscape
+        com.nuvio.tv.domain.model.HomeRowStyle.TIMELINE_LANDSCAPE to R.string.home_row_style_timeline_landscape,
+        com.nuvio.tv.domain.model.HomeRowStyle.TITLED_STRIP to R.string.home_row_style_titled_strip,
+        com.nuvio.tv.domain.model.HomeRowStyle.DETAILED_POSTER to R.string.home_row_style_detailed_poster
     )
     NuvioDialog(
         onDismiss = onDismiss,
         title = stringResource(R.string.home_row_style),
         subtitle = stringResource(R.string.home_row_style_subtitle)
     ) {
+        // Nine choices do not fit a TV-height dialog: the list scrolls with focus.
+        androidx.compose.foundation.layout.Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 340.dp)
+                .verticalScroll(androidx.compose.foundation.rememberScrollState()),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+        ) {
         options.forEachIndexed { index, (style, label) ->
             val selected = style == current
             Button(
@@ -947,6 +959,7 @@ private fun HomeRowStyleDialog(
             ) {
                 Text(if (selected) "✓  " + stringResource(label) else stringResource(label))
             }
+        }
         }
     }
 }

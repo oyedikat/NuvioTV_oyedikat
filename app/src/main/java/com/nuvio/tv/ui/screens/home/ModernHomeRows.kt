@@ -271,7 +271,9 @@ private fun ModernCatalogRowItem(
     onBackdropInteraction: () -> Unit,
     onExpandedCatalogFocusKeyChange: (String?) -> Unit,
     enrichedCardArtStore: EnrichedCardArtStore,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Titled strip: genres line under the logo, inside the card. */
+    stripCaption: Boolean = false
 ) {
     val focusKey = when (payload) {
         is ModernPayload.Catalog -> payload.focusKey
@@ -427,6 +429,7 @@ private fun ModernCatalogRowItem(
         cardWidth = cardMetrics.width,
         cardHeight = cardMetrics.height,
         modifier = modifier,
+        stripCaption = stripCaption,
         focusedPosterBackdropExpandEnabled = effectiveExpandEnabled,
         isBackdropExpanded = effectiveBackdropExpanded,
         playTrailerInExpandedCard = playTrailerInExpandedCard,
@@ -1046,6 +1049,9 @@ internal fun ModernRowSection(
                             }
                             val placeholderFocusBlock = isPlaceholder && index > 0
                             val showRank = row.decoration == HomeRowDecoration.RANK && index < MODERN_RANK_LIMIT
+                            val isStrip = row.decoration == HomeRowDecoration.STRIP
+                            val rowLandscapeWidth = if (isStrip) landscapeCatalogCardWidth * MODERN_STRIP_SCALE else landscapeCatalogCardWidth
+                            val rowLandscapeHeight = if (isStrip) landscapeCatalogCardHeight * MODERN_STRIP_SCALE else landscapeCatalogCardHeight
                             val rankedCardHeight = if (useLandscapePosters) landscapeCatalogCardHeight else portraitCatalogCardHeight
                             val catalogCard: @Composable () -> Unit = { ModernCatalogRowItem(
                                 item = item,
@@ -1055,7 +1061,7 @@ internal fun ModernRowSection(
                                 requester = requester,
                                 targetFocusStore = targetFocusStore,
                                 useLandscapePosters = useLandscapePosters,
-                                alwaysShowLandscapeClearlogo = alwaysShowLandscapeClearlogo,
+                                alwaysShowLandscapeClearlogo = alwaysShowLandscapeClearlogo || isStrip,
                                 showLabels = showLabels,
                                 placeholderShimmerOffsetState = placeholderShimmerOffsetState,
                                 posterCardCornerRadius = posterCardCornerRadius,
@@ -1068,8 +1074,8 @@ internal fun ModernRowSection(
                                 expandedTrailerPreviewAudioUrl = expandedTrailerPreviewAudioUrl,
                                 portraitCatalogCardWidth = portraitCatalogCardWidth,
                                 portraitCatalogCardHeight = portraitCatalogCardHeight,
-                                landscapeCatalogCardWidth = landscapeCatalogCardWidth,
-                                landscapeCatalogCardHeight = landscapeCatalogCardHeight,
+                                landscapeCatalogCardWidth = rowLandscapeWidth,
+                                landscapeCatalogCardHeight = rowLandscapeHeight,
                                 isCatalogItemWatched = isCatalogItemWatched,
                                 onFocused = onFocused,
                                 onItemFocus = onItemFocus,
@@ -1090,13 +1096,20 @@ internal fun ModernRowSection(
                                     Modifier.focusProperties { canFocus = false }
                                 } else {
                                     Modifier
-                                }
+                                },
+                                stripCaption = isStrip
                             ) }
                             when {
                                 showRank -> ModernRankedCard(rank = index + 1, cardHeight = rankedCardHeight, card = catalogCard)
                                 row.decoration == HomeRowDecoration.TIMELINE -> ModernTimelineCard(
                                     year = metaPreview?.let { timelineYear(it.releaseInfo, it.released) },
                                     itemSpacing = NuvioTheme.spacing.md,
+                                    card = catalogCard
+                                )
+                                row.decoration == HomeRowDecoration.DETAILED && metaPreview != null -> ModernDetailedCard(
+                                    meta = metaPreview,
+                                    cardHeight = portraitCatalogCardHeight,
+                                    panelWidth = portraitCatalogCardWidth * 1.9f,
                                     card = catalogCard
                                 )
                                 else -> catalogCard()
@@ -1138,7 +1151,9 @@ private fun ModernCarouselCard(
     onLongPress: () -> Unit,
     onBackdropInteraction: () -> Unit,
     onTrailerEnded: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Titled strip: genres line under the logo, inside the card. */
+    stripCaption: Boolean = false
 ) {
     val cardShape = remember(cardCornerRadius) { RoundedCornerShape(cardCornerRadius) }
     val cardDepthStyle = LocalCardDepthStyle.current
@@ -1302,6 +1317,12 @@ private fun ModernCarouselCard(
     // Use the image model directly — Coil's memory cache handles repeated
     // requests efficiently without needing scroll-aware request swapping.
     val hasImage = !imageUrl.isNullOrBlank()
+    val stripCaptionText = if (stripCaption) {
+        item.metaPreview?.genres?.take(3)?.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+    } else {
+        null
+    }
+    val stripCaptionLift = if (stripCaptionText != null) 18.dp else 0.dp
     val hasLandscapeLogo =
         (useLandscapeOverlayTreatment || isBackdropExpanded) &&
             !isCollectionFolder &&
@@ -1566,6 +1587,14 @@ private fun ModernCarouselCard(
                 )
             }
 
+            if (stripCaptionText != null && !(hasLandscapeLogo && hasOverlayMedia)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .drawBehind { drawRect(brush = MODERN_LANDSCAPE_LOGO_GRADIENT, size = size) }
+                )
+            }
+
             if (hasLandscapeLogo) {
                 AsyncImage(
                     model = logoModel,
@@ -1573,6 +1602,7 @@ private fun ModernCarouselCard(
                     onError = { landscapeLogoLoadFailed = true },
                     modifier = Modifier
                         .align(Alignment.BottomStart)
+                        .padding(bottom = stripCaptionLift)
                         .fillMaxWidth(0.62f)
                         .height(cardHeight * 0.34f)
                         .padding(start = 10.dp, end = 10.dp, bottom = NuvioTheme.spacing.sm),
@@ -1591,8 +1621,23 @@ private fun ModernCarouselCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
+                        .padding(bottom = stripCaptionLift)
                         .fillMaxWidth(0.62f)
                         .padding(start = 10.dp, end = 10.dp, bottom = NuvioTheme.spacing.md)
+                )
+            }
+
+            if (stripCaptionText != null) {
+                Text(
+                    text = stripCaptionText,
+                    color = Color.White.copy(alpha = 0.82f),
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth(0.8f)
+                        .padding(start = 12.dp, end = 10.dp, bottom = NuvioTheme.spacing.sm)
                 )
             }
 

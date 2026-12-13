@@ -157,3 +157,101 @@ internal fun ModernTimelineCard(
 
 private val TIMELINE_STRIP_HEIGHT = 46.dp
 private val TIMELINE_LINE_Y = 14.dp
+
+/** Titled strip cards are this much larger than the row's landscape cards. */
+internal const val MODERN_STRIP_SCALE = 1.45f
+
+/**
+ * "Detailed poster": when [card] keeps focus for a moment, a panel slides open beside
+ * it with genres, title, year, runtime, rating and plot.
+ */
+@Composable
+internal fun ModernDetailedCard(
+    meta: com.nuvio.tv.domain.model.MetaPreview,
+    cardHeight: Dp,
+    panelWidth: Dp,
+    card: @Composable () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
+    // A short wait keeps fast D-pad scrolling from opening and closing every panel.
+    androidx.compose.runtime.LaunchedEffect(focused) {
+        if (focused) {
+            kotlinx.coroutines.delay(DETAILED_PANEL_DELAY_MS)
+            expanded = true
+        } else {
+            expanded = false
+        }
+    }
+    Row(
+        modifier = Modifier.onFocusChanged { focused = it.hasFocus },
+        verticalAlignment = Alignment.Top
+    ) {
+        card()
+        androidx.compose.animation.AnimatedVisibility(
+            visible = expanded,
+            enter = androidx.compose.animation.expandHorizontally(tween(240)) + androidx.compose.animation.fadeIn(tween(240)),
+            exit = androidx.compose.animation.shrinkHorizontally(tween(180)) + androidx.compose.animation.fadeOut(tween(120))
+        ) {
+            DetailedPanel(meta = meta, width = panelWidth, height = cardHeight)
+        }
+    }
+}
+
+@Composable
+private fun DetailedPanel(
+    meta: com.nuvio.tv.domain.model.MetaPreview,
+    width: Dp,
+    height: Dp
+) {
+    val accent = NuvioTheme.colors.Secondary
+    val year = timelineYear(meta.releaseInfo, meta.released)
+    val facts = remember(meta) {
+        listOfNotNull(
+            year,
+            meta.runtime?.takeIf { it.isNotBlank() },
+            meta.imdbRating?.takeIf { it > 0f }?.let { "★ " + String.format(java.util.Locale.US, "%.1f", it) }
+        ).joinToString("  ·  ")
+    }
+    Column(
+        modifier = Modifier
+            .width(width)
+            .height(height)
+            .padding(start = 18.dp, end = 6.dp, top = 6.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+    ) {
+        if (meta.genres.isNotEmpty()) {
+            Text(
+                text = meta.genres.take(3).joinToString("  ·  ").uppercase(),
+                color = accent,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.08.em,
+                maxLines = 1
+            )
+        }
+        Text(
+            text = meta.name,
+            color = Color.White,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+        )
+        if (facts.isNotEmpty()) {
+            Text(text = facts, color = Color.White.copy(alpha = 0.72f), fontSize = 14.sp, maxLines = 1)
+        }
+        meta.description?.takeIf { it.isNotBlank() }?.let {
+            Text(
+                text = it,
+                color = Color.White.copy(alpha = 0.82f),
+                fontSize = 14.sp,
+                lineHeight = 19.sp,
+                maxLines = 6,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+private const val DETAILED_PANEL_DELAY_MS = 300L

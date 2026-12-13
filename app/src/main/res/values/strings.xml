@@ -3673,6 +3673,8 @@
     <string name="home_row_style_top10_landscape">Top 25 – landscape</string>
     <string name="home_row_style_timeline">Timeline – portrait</string>
     <string name="home_row_style_timeline_landscape">Timeline – landscape</string>
+    <string name="home_row_style_titled_strip">Titled strip</string>
+    <string name="home_row_style_detailed_poster">Detailed poster</string>
     <string name="seekr_title">Seek previews (Seekr)</string>
     <string name="seekr_subtitle">Shows a scene thumbnail while you fast-forward or rewind. Needs your free Seekr key from seekr.tv.</string>
     <string name="seekr_on">On</string>

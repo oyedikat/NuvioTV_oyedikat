@@ -3602,6 +3602,8 @@
     <string name="home_row_style_top10_landscape">Top 25 – yatay</string>
     <string name="home_row_style_timeline">Zaman çizelgesi – dikey</string>
     <string name="home_row_style_timeline_landscape">Zaman çizelgesi – yatay</string>
+    <string name="home_row_style_titled_strip">Başlıklı şerit</string>
+    <string name="home_row_style_detailed_poster">Ayrıntılı afiş</string>
     <string name="seekr_title">Sarma önizlemesi (Seekr)</string>
     <string name="seekr_subtitle">İleri ya da geri sararken sahnenin küçük resmini gösterir. seekr.tv\'den alacağın ücretsiz anahtar gerekir.</string>
     <string name="seekr_on">Açık</string>
