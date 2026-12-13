@@ -1350,7 +1350,10 @@ private fun ModernCarouselCard(
             cover = loadedCover?.value,
             isFocused = collectionFocusedState?.value == true,
             fallbackSeed = item.title,
-            enabled = catalogGlowActive
+            enabled = catalogGlowActive,
+            // Posters sit close together: a soft, short glow keeps the row calm.
+            elevation = 12.dp,
+            strength = 0.45f
         )
         else -> Glow.None
     }
