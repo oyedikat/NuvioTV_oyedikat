@@ -24,6 +24,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,6 +47,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -612,12 +614,25 @@ internal fun ModernRowSection(
         val rowTitleStyleWithDir = remember(rowTitle, rowTitleStyle) {
             rowTitleStyle.copy(textDirection = rowTitle.contentTextDirection())
         }
-        NuvioFastText(
-            text = rowTitle,
-            style = rowTitleStyleWithDir,
-            color = textColor,
-            modifier = textModifier
-        )
+        // Position in the row, shown while the row has focus ("4 / 20").
+        val rowCounterIndex = remember(row.key) { mutableIntStateOf(-1) }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            NuvioFastText(
+                text = rowTitle,
+                style = rowTitleStyleWithDir,
+                color = textColor,
+                modifier = textModifier
+            )
+            ModernRowCounter(
+                indexState = rowCounterIndex,
+                total = row.items.list.size,
+                hasMore = row.hasMore,
+                bottomPadding = rowTitleBottom
+            )
+        }
 
         val rowListState = rowListStates.getOrPut(row.key) {
             // Resolved when the row is built, so a refresh that already moved the card is seen.
@@ -954,6 +969,7 @@ internal fun ModernRowSection(
                 modifier = Modifier
                     .recompositionHighlighter()
                     .focusRequester(rowFocusRequester)
+                    .onFocusChanged { if (!it.hasFocus) rowCounterIndex.intValue = -1 }
                     .focusRestorer {
                         val savedIdx = focusedItemByRow[rowKey] ?: 0
                         itemFocusRequesters[savedIdx]
@@ -987,6 +1003,7 @@ internal fun ModernRowSection(
                     val isContinueWatchingRow = row.key == MODERN_CONTINUE_WATCHING_ROW_KEY || row.key == MODERN_UPCOMING_ROW_KEY
                     val onFocused = remember(row.key, index, isContinueWatchingRow) {
                         {
+                            rowCounterIndex.intValue = index
                             onRowItemFocused(row.key, index, isContinueWatchingRow)
                             if (pendingRowFocusKey.value == row.key && (pendingRowFocusIndex.value ?: 0) == index) {
                                 onPendingRowFocusCleared()
@@ -1173,6 +1190,7 @@ private fun ModernCarouselCard(
     val isCollectionFolder = item.payload is ModernPayload.CollectionFolder
     val posterGlowEnabled by com.nuvio.tv.ui.theme.PosterAccentController.enabled.collectAsState()
     val catalogGlowActive = posterGlowEnabled && item.payload is ModernPayload.Catalog
+    val lightModeActive by com.nuvio.tv.ui.theme.UiEffects.lightMode.collectAsState()
     // Focus state is also tracked for catalog posters while the poster glow is on.
     val collectionFocusedState = if (isCollectionFolder || catalogGlowActive) {
         remember { mutableStateOf(false) }
@@ -1381,7 +1399,7 @@ private fun ModernCarouselCard(
             fallbackSeed = "${item.title}:${payload.collectionTitle}",
             enabled = payload.focusGlowEnabled
         )
-        catalogGlowActive -> rememberArtworkBackedFocusGlow(
+        catalogGlowActive && !lightModeActive -> rememberArtworkBackedFocusGlow(
             cover = loadedCover?.value,
             isFocused = collectionFocusedState?.value == true,
             fallbackSeed = item.title,
@@ -1474,7 +1492,7 @@ private fun ModernCarouselCard(
             containerColor = backgroundCardColor,
             focusedBorder = focusedBorder,
             focusedGlow = cardFocusGlow,
-            focusedScale = if (catalogGlowActive) MODERN_POSTER_FOCUS_SCALE else 1f,
+            focusedScale = if (catalogGlowActive && !lightModeActive) MODERN_POSTER_FOCUS_SCALE else 1f,
             suppressFocusChrome = isFastScrollingState,
             contentModifier = cardDepthModifier
         ) {

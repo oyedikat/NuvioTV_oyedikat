@@ -221,6 +221,8 @@ fun PlayerScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val playerBadges = rememberPlayerBadges(viewModel, uiState)
+    // Player controls follow the artwork's color like the home screen does.
+    com.nuvio.tv.ui.theme.PosterAccentEffect(imageUrl = uiState.backdrop, settleMillis = 0L)
     val partyState by viewModel.party.state.collectAsState()
     val partyPlayback by viewModel.party.playback.collectAsState()
     val partyAvailable by viewModel.party.available.collectAsState()
@@ -3527,7 +3529,7 @@ private fun ProgressBar(
     /** Each chapter after the first gets a mark where it starts. */
     chapters: List<PlayerChapter> = emptyList()
 ) {
-    val accentBrush = NuvioTheme.palette.accentBrush()
+    val accentBrush = NuvioTheme.colors.accentBrush()
     val seekBarLabel = stringResource(R.string.cd_seek_bar)
     val progress = if (duration > 0) {
         (currentPosition.toFloat() / duration.toFloat()).coerceIn(0f, 1f)

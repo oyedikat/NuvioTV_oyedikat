@@ -328,9 +328,10 @@ private fun SeasonTab(
     val tabShape = remember(isPosterMode) {
         RoundedCornerShape(if (isPosterMode) SEASON_TAB_POSTER_CORNER_RADIUS else 20.dp)
     }
+    val tabFocusBorder = com.nuvio.tv.ui.theme.accentFocusBorder(NuvioTheme.spacing.xxs, isFocused = true)
     val tabBorder = CardDefaults.border(
         focusedBorder = Border(
-            border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+            border = tabFocusBorder,
             shape = tabShape
         )
     )
@@ -340,7 +341,7 @@ private fun SeasonTab(
             shape = tabShape
         ),
         focusedBorder = Border(
-            border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+            border = tabFocusBorder,
             shape = tabShape
         )
     )
@@ -1009,7 +1010,7 @@ private fun EpisodeCard(
 
     val primaryColor = NuvioTheme.colors.Secondary
     val textPrimary = NuvioTheme.colors.TextPrimary
-    val focusRingBorder = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
+    val focusRingBorder = com.nuvio.tv.ui.theme.accentFocusBorder(NuvioTheme.spacing.xxs, isFocused = true)
 
     LightweightCard(
         onClick = {

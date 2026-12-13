@@ -86,6 +86,9 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val rowPosterOrientationsKey = stringPreferencesKey("row_poster_orientations")
     private val rowPosterStylesKey = stringPreferencesKey("row_poster_styles")
     private val dynamicPosterAccentEnabledKey = booleanPreferencesKey("dynamic_poster_accent_enabled")
+    private val lightModeEnabledKey = booleanPreferencesKey("light_mode_enabled")
+    private val pageTransitionsEnabledKey = booleanPreferencesKey("page_transitions_enabled")
+    private val showClockEnabledKey = booleanPreferencesKey("show_clock_enabled")
     private val heroSectionEnabledKey = booleanPreferencesKey("hero_section_enabled")
     private val posterLabelsEnabledKey = booleanPreferencesKey("poster_labels_enabled")
     private val modernPosterLabelsEnabledKey = booleanPreferencesKey("modern_poster_labels_enabled")
@@ -268,6 +271,30 @@ class LayoutPreferenceDataStore @Inject constructor(
     }
 
     /** When on, the app accent follows the colours of the focused poster. */
+    val lightModeEnabled: Flow<Boolean> = profileFlow { prefs ->
+        prefs[lightModeEnabledKey] ?: false
+    }
+
+    suspend fun setLightModeEnabled(enabled: Boolean) {
+        store().edit { prefs -> prefs[lightModeEnabledKey] = enabled }
+    }
+
+    val pageTransitionsEnabled: Flow<Boolean> = profileFlow { prefs ->
+        prefs[pageTransitionsEnabledKey] ?: true
+    }
+
+    suspend fun setPageTransitionsEnabled(enabled: Boolean) {
+        store().edit { prefs -> prefs[pageTransitionsEnabledKey] = enabled }
+    }
+
+    val showClockEnabled: Flow<Boolean> = profileFlow { prefs ->
+        prefs[showClockEnabledKey] ?: true
+    }
+
+    suspend fun setShowClockEnabled(enabled: Boolean) {
+        store().edit { prefs -> prefs[showClockEnabledKey] = enabled }
+    }
+
     val dynamicPosterAccentEnabled: Flow<Boolean> = profileFlow { prefs ->
         prefs[dynamicPosterAccentEnabledKey] ?: true
     }

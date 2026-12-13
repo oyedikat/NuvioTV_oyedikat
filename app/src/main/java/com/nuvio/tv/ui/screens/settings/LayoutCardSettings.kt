@@ -348,6 +348,24 @@ internal fun LayoutPosterCardSection(
         }
     )
     SettingsToggleRow(
+        title = stringResource(R.string.layout_light_mode),
+        subtitle = stringResource(R.string.layout_light_mode_sub),
+        checked = uiState.lightModeEnabled,
+        onToggle = { onEvent(LayoutSettingsEvent.SetLightModeEnabled(!uiState.lightModeEnabled)) }
+    )
+    SettingsToggleRow(
+        title = stringResource(R.string.layout_page_transitions),
+        subtitle = stringResource(R.string.layout_page_transitions_sub),
+        checked = uiState.pageTransitionsEnabled,
+        onToggle = { onEvent(LayoutSettingsEvent.SetPageTransitionsEnabled(!uiState.pageTransitionsEnabled)) }
+    )
+    SettingsToggleRow(
+        title = stringResource(R.string.layout_show_clock),
+        subtitle = stringResource(R.string.layout_show_clock_sub),
+        checked = uiState.showClockEnabled,
+        onToggle = { onEvent(LayoutSettingsEvent.SetShowClockEnabled(!uiState.showClockEnabled)) }
+    )
+    SettingsToggleRow(
         title = stringResource(R.string.layout_always_show_landscape_clearlogo),
         subtitle = stringResource(R.string.layout_always_show_landscape_clearlogo_sub),
         checked = uiState.alwaysShowLandscapeClearlogo,

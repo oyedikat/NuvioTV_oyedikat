@@ -24,6 +24,8 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -170,6 +172,9 @@ private fun PlaybackNavHost(
                 ?.toBooleanStrictOrNull() == true
             if (isStreamToPlayer(from, to) && isAutoPlayNav) {
                 EnterTransition.None
+            } else if (isZoomIntoDetail(from, to)) {
+                fadeIn(animationSpec = tween(DETAIL_ZOOM_MS)) +
+                    scaleIn(animationSpec = tween(DETAIL_ZOOM_MS), initialScale = 0.94f)
             } else {
                 fadeIn(animationSpec = tween(NuvioMotion.tokens.durations.medium))
             }
@@ -208,6 +213,9 @@ private fun PlaybackNavHost(
                 ?.toBooleanStrictOrNull() == true
             if (isPlayerToStream(from, to) && isAutoPlayNav) {
                 ExitTransition.None
+            } else if (isZoomIntoDetail(to, from)) {
+                fadeOut(animationSpec = tween(DETAIL_ZOOM_MS)) +
+                    scaleOut(animationSpec = tween(DETAIL_ZOOM_MS), targetScale = 0.94f)
             } else {
                 fadeOut(animationSpec = tween(NuvioMotion.tokens.durations.medium))
             }
@@ -1669,3 +1677,12 @@ private fun PlaybackNavHost(
         }
     }
 }
+
+
+private const val DETAIL_ZOOM_MS = 280
+
+/** Opening a title's page from a browse screen zooms it in softly ("Sayfa geçiş animasyonu"). */
+private fun isZoomIntoDetail(from: String, to: String): Boolean =
+    com.nuvio.tv.ui.theme.UiEffects.pageTransitions.value &&
+        to.startsWith("detail/") && !from.startsWith("detail/") &&
+        !from.startsWith("player/") && !from.startsWith("stream/")

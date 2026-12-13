@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -188,10 +190,13 @@ internal fun ModernDetailedCard(
         verticalAlignment = Alignment.Top
     ) {
         card()
+        val lightMode by com.nuvio.tv.ui.theme.UiEffects.lightMode.collectAsState()
         androidx.compose.animation.AnimatedVisibility(
             visible = expanded,
-            enter = androidx.compose.animation.expandHorizontally(tween(240)) + androidx.compose.animation.fadeIn(tween(240)),
-            exit = androidx.compose.animation.shrinkHorizontally(tween(180)) + androidx.compose.animation.fadeOut(tween(120))
+            enter = if (lightMode) androidx.compose.animation.EnterTransition.None else
+                androidx.compose.animation.expandHorizontally(tween(240)) + androidx.compose.animation.fadeIn(tween(240)),
+            exit = if (lightMode) androidx.compose.animation.ExitTransition.None else
+                androidx.compose.animation.shrinkHorizontally(tween(180)) + androidx.compose.animation.fadeOut(tween(120))
         ) {
             DetailedPanel(meta = meta, width = panelWidth, height = cardHeight)
         }
@@ -255,3 +260,35 @@ private fun DetailedPanel(
 }
 
 private const val DETAILED_PANEL_DELAY_MS = 800L
+
+/** "4 / 20" position counter with a short accent line, shown at the end of a row header while it has focus. */
+@Composable
+internal fun androidx.compose.foundation.layout.RowScope.ModernRowCounter(
+    indexState: MutableIntState,
+    total: Int,
+    hasMore: Boolean,
+    bottomPadding: Dp
+) {
+    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+    val index = indexState.intValue
+    if (index < 0 || total <= 0) return
+    val accent = NuvioTheme.colors.Secondary
+    Row(
+        modifier = Modifier.padding(end = 52.dp, bottom = bottomPadding),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .width(28.dp)
+                .height(3.dp)
+                .background(accent, RoundedCornerShape(2.dp))
+        )
+        Text(
+            text = "${index + 1} / $total${if (hasMore) "+" else ""}",
+            color = Color.White.copy(alpha = 0.78f),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 10.dp)
+        )
+    }
+}

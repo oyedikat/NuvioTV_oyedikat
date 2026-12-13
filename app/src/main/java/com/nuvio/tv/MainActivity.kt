@@ -685,6 +685,18 @@ open class MainActivity : ComponentActivity() {
             val customAppFontId by key(activeProfileId) {
                 themeDataStore.customFontId
             }.collectAsState(initial = null)
+            val lightModeEnabled by key(activeProfileId) {
+                layoutPreferenceDataStore.lightModeEnabled
+            }.collectAsState(initial = false)
+            val pageTransitionsEnabled by key(activeProfileId) {
+                layoutPreferenceDataStore.pageTransitionsEnabled
+            }.collectAsState(initial = true)
+            val showClockEnabled by key(activeProfileId) {
+                layoutPreferenceDataStore.showClockEnabled
+            }.collectAsState(initial = true)
+            LaunchedEffect(lightModeEnabled, pageTransitionsEnabled, showClockEnabled) {
+                com.nuvio.tv.ui.theme.UiEffects.update(lightModeEnabled, pageTransitionsEnabled, showClockEnabled)
+            }
             LaunchedEffect(dynamicPosterAccentEnabled) {
                 com.nuvio.tv.ui.theme.PosterAccentController.setEnabled(dynamicPosterAccentEnabled)
             }

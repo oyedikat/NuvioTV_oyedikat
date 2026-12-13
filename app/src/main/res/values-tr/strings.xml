@@ -3622,4 +3622,13 @@
     <string name="collection_decade_other">Yılı bilinmeyen</string>
     <string name="collection_view_top10">Top 10</string>
     <string name="collection_sort_by_date">Tarihe göre</string>
+    <string name="layout_light_mode">Hafif mod</string>
+    <string name="layout_light_mode_sub">Arka plan ışığını, poster parlaması ve büyümesini, panel animasyonlarını kapatır. Yavaş TV kutularında daha akıcıdır.</string>
+    <string name="layout_page_transitions">Sayfa geçiş animasyonu</string>
+    <string name="layout_page_transitions_sub">Posterden detay sayfasına yumuşak bir solma ve büyüme ile geçer.</string>
+    <string name="layout_show_clock">Saati göster</string>
+    <string name="layout_show_clock_sub">Ana sayfanın ve oynatıcının sağ üst köşesinde küçük bir saat.</string>
+    <string name="detail_resume_episode">S%1$d B%2$d</string>
+    <string name="detail_resume_remaining">%1$d dk kaldı</string>
+    <string name="detail_resume_percent">%%%1$d izlendi</string>
 </resources>

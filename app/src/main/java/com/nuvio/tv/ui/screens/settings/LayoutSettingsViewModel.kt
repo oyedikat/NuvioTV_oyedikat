@@ -52,6 +52,9 @@ data class LayoutSettingsUiState(
     val modernSidebarBlurEnabled: Boolean = false,
     val modernLandscapePostersEnabled: Boolean = false,
     val dynamicPosterAccentEnabled: Boolean = true,
+    val lightModeEnabled: Boolean = false,
+    val pageTransitionsEnabled: Boolean = true,
+    val showClockEnabled: Boolean = true,
     val customRowOrientationCount: Int = 0,
     val modernHeroFullScreenBackdropEnabled: Boolean = false,
     val heroSectionEnabled: Boolean = true,
@@ -121,6 +124,9 @@ sealed class LayoutSettingsEvent {
     data class SetModernSidebarBlurEnabled(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetModernLandscapePostersEnabled(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetDynamicPosterAccentEnabled(val enabled: Boolean) : LayoutSettingsEvent()
+    data class SetLightModeEnabled(val enabled: Boolean) : LayoutSettingsEvent()
+    data class SetPageTransitionsEnabled(val enabled: Boolean) : LayoutSettingsEvent()
+    data class SetShowClockEnabled(val enabled: Boolean) : LayoutSettingsEvent()
     data object ClearRowPosterOrientations : LayoutSettingsEvent()
     data class SetModernHeroFullScreenBackdropEnabled(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetHeroSectionEnabled(val enabled: Boolean) : LayoutSettingsEvent()
@@ -255,6 +261,21 @@ class LayoutSettingsViewModel @Inject constructor(
         viewModelScope.launch {
             layoutPreferenceDataStore.modernLandscapePostersEnabled.distinctUntilChanged().collectLatest { enabled ->
                 updateUiStateIfChanged { it.copy(modernLandscapePostersEnabled = enabled) }
+            }
+        }
+        viewModelScope.launch {
+            layoutPreferenceDataStore.lightModeEnabled.distinctUntilChanged().collectLatest { enabled ->
+                updateUiStateIfChanged { it.copy(lightModeEnabled = enabled) }
+            }
+        }
+        viewModelScope.launch {
+            layoutPreferenceDataStore.pageTransitionsEnabled.distinctUntilChanged().collectLatest { enabled ->
+                updateUiStateIfChanged { it.copy(pageTransitionsEnabled = enabled) }
+            }
+        }
+        viewModelScope.launch {
+            layoutPreferenceDataStore.showClockEnabled.distinctUntilChanged().collectLatest { enabled ->
+                updateUiStateIfChanged { it.copy(showClockEnabled = enabled) }
             }
         }
         viewModelScope.launch {
@@ -528,6 +549,15 @@ class LayoutSettingsViewModel @Inject constructor(
             is LayoutSettingsEvent.SetModernSidebarEnabled -> setModernSidebarEnabled(event.enabled)
             is LayoutSettingsEvent.SetModernSidebarBlurEnabled -> setModernSidebarBlurEnabled(event.enabled)
             is LayoutSettingsEvent.SetModernLandscapePostersEnabled -> setModernLandscapePostersEnabled(event.enabled)
+            is LayoutSettingsEvent.SetLightModeEnabled -> viewModelScope.launch {
+                layoutPreferenceDataStore.setLightModeEnabled(event.enabled)
+            }
+            is LayoutSettingsEvent.SetPageTransitionsEnabled -> viewModelScope.launch {
+                layoutPreferenceDataStore.setPageTransitionsEnabled(event.enabled)
+            }
+            is LayoutSettingsEvent.SetShowClockEnabled -> viewModelScope.launch {
+                layoutPreferenceDataStore.setShowClockEnabled(event.enabled)
+            }
             is LayoutSettingsEvent.SetDynamicPosterAccentEnabled -> viewModelScope.launch {
                 layoutPreferenceDataStore.setDynamicPosterAccentEnabled(event.enabled)
             }

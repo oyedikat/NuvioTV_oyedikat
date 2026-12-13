@@ -263,6 +263,7 @@ fun HeroContentSection(
                 exit = fadeOut(tween(NuvioMotion.tokens.durations.overlay))
             ) {
                 Column {
+                    if (isPlayEnabled) HeroResumeLine(nextToWatch)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
                         verticalAlignment = Alignment.CenterVertically
@@ -977,4 +978,44 @@ private fun MetaInfoDivider() {
         style = MaterialTheme.typography.labelLarge,
         color = NuvioTheme.extendedColors.textTertiary
     )
+}
+
+
+/** "S2 B5 · 18 dk kaldı" with a thin accent progress bar, shown above Play when resuming. */
+@Composable
+private fun HeroResumeLine(nextToWatch: NextToWatch?) {
+    val progress = nextToWatch?.takeIf { it.isResume }?.watchProgress ?: return
+    if (!progress.isInProgress()) return
+    val fraction = progress.progressPercentage
+    if (fraction <= 0f) return
+    val remainingMin = if (progress.duration > 0) {
+        ((progress.duration - progress.position).coerceAtLeast(0L) / 60_000L).toInt().coerceAtLeast(1)
+    } else null
+    val episodeLabel = if (progress.season != null && progress.episode != null) {
+        stringResource(R.string.detail_resume_episode, progress.season, progress.episode)
+    } else null
+    val remainingLabel = remainingMin?.let { stringResource(R.string.detail_resume_remaining, it) }
+        ?: stringResource(R.string.detail_resume_percent, (fraction * 100).toInt())
+    val label = listOfNotNull(episodeLabel, remainingLabel).joinToString(" · ")
+    Column(modifier = Modifier.padding(bottom = NuvioTheme.spacing.sm)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = NuvioTheme.colors.TextSecondary
+        )
+        Box(
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .width(220.dp)
+                .height(4.dp)
+                .background(Color.White.copy(alpha = 0.2f), RoundedCornerShape(2.dp))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction.coerceIn(0.02f, 1f))
+                    .height(4.dp)
+                    .background(NuvioTheme.colors.Secondary, RoundedCornerShape(2.dp))
+            )
+        }
+    }
 }

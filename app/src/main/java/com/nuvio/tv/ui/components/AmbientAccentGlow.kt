@@ -25,7 +25,8 @@ fun AmbientAccentGlow(
     intensity: Float = 1f
 ) {
     val enabled by PosterAccentController.enabled.collectAsState()
-    if (!enabled) return
+    val lightMode by com.nuvio.tv.ui.theme.UiEffects.lightMode.collectAsState()
+    if (!enabled || lightMode) return
     val accent by animateColorAsState(
         targetValue = NuvioTheme.colors.Secondary,
         animationSpec = tween(durationMillis = 250),
