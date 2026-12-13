@@ -1357,6 +1357,14 @@ private fun ModernCarouselCard(
         )
         else -> Glow.None
     }
+    // The accent follows the poster in focus right away; the hero catches up later
+    // with the same artwork, so the colour does not change twice.
+    if (catalogGlowActive && collectionFocusedState?.value == true) {
+        com.nuvio.tv.ui.theme.PosterAccentEffect(
+            imageUrl = item.heroPreview.poster ?: item.heroPreview.backdrop,
+            settleMillis = 0L
+        )
+    }
     val titleStyle = remember(titleMedium) {
         titleMedium.copy(fontWeight = FontWeight.Medium)
     }

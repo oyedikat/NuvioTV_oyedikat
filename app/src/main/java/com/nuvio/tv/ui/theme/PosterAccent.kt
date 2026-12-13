@@ -34,7 +34,8 @@ import kotlin.math.sin
  *
  * Screens take a slot with [PosterAccentEffect]; the newest slot wins, so a details
  * page opened from home takes over and home's colour comes back when it closes.
- * A slot whose artwork has no usable colour falls back to the selected theme.
+ * A slot whose artwork has no usable colour leaves the previous colour in place;
+ * with no colour at all the selected theme is used.
  */
 object PosterAccentController {
     private class Slot(val owner: Any, var colors: CustomThemeColors?)
@@ -73,7 +74,9 @@ object PosterAccentController {
     }
 
     private fun publish() {
-        _accent.value = slots.lastOrNull()?.colors
+        // Newest slot that has a colour: a slot still sampling its artwork keeps the
+        // previous colour on screen instead of flashing the theme colour.
+        _accent.value = slots.lastOrNull { it.colors != null }?.colors
     }
 
     internal suspend fun resolve(context: Context, imageUrl: String): CustomThemeColors? {
