@@ -682,6 +682,9 @@ open class MainActivity : ComponentActivity() {
             val dynamicPosterAccentEnabled by key(activeProfileId) {
                 layoutPreferenceDataStore.dynamicPosterAccentEnabled
             }.collectAsState(initial = false)
+            val customAppFontId by key(activeProfileId) {
+                themeDataStore.customFontId
+            }.collectAsState(initial = null)
             LaunchedEffect(dynamicPosterAccentEnabled) {
                 com.nuvio.tv.ui.theme.PosterAccentController.setEnabled(dynamicPosterAccentEnabled)
             }
@@ -690,6 +693,7 @@ open class MainActivity : ComponentActivity() {
                 appTheme = mainUiPrefs.theme,
                 customThemeColors = mainUiPrefs.customThemeColors,
                 dynamicAccentEnabled = dynamicPosterAccentEnabled,
+                customFontId = customAppFontId,
                 appFont = mainUiPrefs.font,
                 amoledMode = mainUiPrefs.amoledMode,
                 amoledSurfacesMode = mainUiPrefs.amoledSurfacesMode,

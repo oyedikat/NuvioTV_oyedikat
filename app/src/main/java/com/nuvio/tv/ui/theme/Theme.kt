@@ -63,6 +63,8 @@ fun NuvioTheme(
     settingsUiStyle: SettingsUiStyle = SettingsUiStyle.CLASSIC,
     customThemeColors: CustomThemeColors = CustomThemeColors.Default,
     dynamicAccentEnabled: Boolean = false,
+    /** Font imported from a phone; replaces [appFont] when it loads. */
+    customFontId: String? = null,
     content: @Composable () -> Unit
 ) {
     val basePalette = androidx.compose.runtime.remember(appTheme, customThemeColors) {
@@ -86,7 +88,15 @@ fun NuvioTheme(
             accent = accentPalette
         )
     }
-    val typography = androidx.compose.runtime.remember(appFont) { buildNuvioTypography(getFontFamily(appFont)) }
+    val fontContext = androidx.compose.ui.platform.LocalContext.current
+    val customFamily = androidx.compose.runtime.remember(customFontId) {
+        customFontId?.let { id ->
+            com.nuvio.tv.core.player.SubtitleFontStore.get(fontContext).typeface(id)
+        }?.let { androidx.compose.ui.text.font.FontFamily(it) }
+    }
+    val typography = androidx.compose.runtime.remember(appFont, customFamily) {
+        buildNuvioTypography(customFamily ?: getFontFamily(appFont))
+    }
     val textStyles = androidx.compose.runtime.remember(typography) { buildNuvioTextStyles(typography) }
 
     val materialColorScheme = darkColorScheme(

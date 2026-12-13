@@ -305,6 +305,7 @@ private fun TabbedGridContent(
     var gridHasFocus by remember { mutableStateOf(false) }
     val viewContext = androidx.compose.ui.platform.LocalContext.current
     var viewStyle by remember { mutableStateOf(CollectionViewPrefs.get(viewContext)) }
+    var sortByDate by remember { mutableStateOf(CollectionViewPrefs.sortByDate(viewContext)) }
     var focusedMeta by remember(uiState.selectedTabIndex) { mutableStateOf<MetaPreview?>(null) }
     // The accent follows the title in focus, as on the home screen.
     com.nuvio.tv.ui.theme.PosterAccentEffect(
@@ -412,8 +413,14 @@ private fun TabbedGridContent(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl),
-        horizontalArrangement = Arrangement.End
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically
     ) {
+        CollectionSortChip(enabled = sortByDate) {
+            sortByDate = !sortByDate
+            CollectionViewPrefs.setSortByDate(viewContext, sortByDate)
+        }
+        Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
         CollectionViewSwitcher(current = viewStyle) { style ->
             viewStyle = style
             CollectionViewPrefs.set(viewContext, style)
@@ -438,7 +445,10 @@ private fun TabbedGridContent(
             }
         }
         currentTab.catalogRow != null -> {
-            val items = currentTab.catalogRow.items
+            val sourceItems = currentTab.catalogRow.items
+            val items = remember(sourceItems, sortByDate) {
+                if (sortByDate) sourceItems.sortedByReleaseDesc() else sourceItems
+            }
             val posterCardStyle = PosterCardStyle(
                 width = uiState.posterCardWidthDp.dp,
                 height = (uiState.posterCardWidthDp * 1.5f).dp,
@@ -549,6 +559,14 @@ private fun TabbedGridContent(
                 onOpen = openItem,
                 onFocused = { focusedMeta = it },
                 onLoadMore = loadMoreIfPossible
+            )
+            CollectionViewStyle.TOP10 -> CollectionTop10Grid(
+                items = items,
+                posterCardStyle = posterCardStyle,
+                isItemWatched = isItemWatched,
+                onOpen = openItem,
+                onFocused = { focusedMeta = it },
+                onLongPress = { onItemLongPress(it, currentTab.catalogRow.addonBaseUrl) }
             )
             CollectionViewStyle.DECADES -> CollectionDecadeGrid(
                 items = items,

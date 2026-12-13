@@ -318,7 +318,10 @@ fun ThemeSettingsContent(
                 SettingsActionRow(
                     title = stringResource(R.string.appearance_font),
                     subtitle = stringResource(R.string.appearance_font_subtitle),
-                    value = uiState.selectedFont.displayName,
+                    value = uiState.customFontId?.let { id ->
+                        com.nuvio.tv.core.player.SubtitleFontStore.get(androidx.compose.ui.platform.LocalContext.current)
+                            .fonts.value.firstOrNull { it.id == id }?.name
+                    } ?: uiState.selectedFont.displayName,
                     onClick = { showFontDialog = true }
                 )
                 SettingsActionRow(
@@ -345,19 +348,18 @@ fun ThemeSettingsContent(
     }
 
     if (showFontDialog) {
-        SettingsSingleChoiceDialog(
-            title = stringResource(R.string.appearance_font_dialog_title),
-            options = uiState.availableFonts.map { font ->
-                SettingsPickerOption(font, font.displayName, titleFontFamily = getFontFamily(font))
-            },
-            selectedValue = uiState.selectedFont,
-            onOptionSelected = { font ->
+        AppFontPickerDialog(
+            selectedFont = uiState.selectedFont,
+            customFontId = uiState.customFontId,
+            onBuiltInSelected = { font ->
                 viewModel.onEvent(ThemeSettingsEvent.SelectFont(font))
                 showFontDialog = false
             },
-            onDismiss = { showFontDialog = false },
-            width = 400.dp,
-            maxHeight = 280.dp
+            onCustomSelected = { id ->
+                viewModel.onEvent(ThemeSettingsEvent.SelectCustomFont(id))
+                showFontDialog = false
+            },
+            onDismiss = { showFontDialog = false }
         )
     }
 

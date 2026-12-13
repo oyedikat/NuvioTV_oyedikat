@@ -3691,4 +3691,6 @@
     <string name="collection_view_decades">Decades</string>
     <string name="collection_decade_count">%1$d titles</string>
     <string name="collection_decade_other">Unknown year</string>
+    <string name="collection_view_top10">Top 10</string>
+    <string name="collection_sort_by_date">By date</string>
 </resources>

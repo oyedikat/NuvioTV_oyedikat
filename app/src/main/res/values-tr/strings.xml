@@ -3620,4 +3620,6 @@
     <string name="collection_view_decades">On yıllar</string>
     <string name="collection_decade_count">%1$d yapım</string>
     <string name="collection_decade_other">Yılı bilinmeyen</string>
+    <string name="collection_view_top10">Top 10</string>
+    <string name="collection_sort_by_date">Tarihe göre</string>
 </resources>

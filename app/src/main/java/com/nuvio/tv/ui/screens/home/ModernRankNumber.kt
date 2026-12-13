@@ -254,4 +254,4 @@ private fun DetailedPanel(
     }
 }
 
-private const val DETAILED_PANEL_DELAY_MS = 300L
+private const val DETAILED_PANEL_DELAY_MS = 800L

@@ -32,6 +32,8 @@ data class ThemeSettingsUiState(
     val customThemeGradientEnabled: Boolean = false,
     val availableThemes: List<AppTheme> = availableAppThemes(CosmeticEntitlements.None),
     val selectedFont: AppFont = AppFont.INTER,
+    /** Imported font in use instead of [selectedFont], if any. */
+    val customFontId: String? = null,
     val availableFonts: List<AppFont> = AppFont.entries.toList(),
     val amoledMode: Boolean = false,
     val amoledSurfacesMode: Boolean = false,
@@ -43,6 +45,7 @@ sealed class ThemeSettingsEvent {
     data class SelectTheme(val theme: AppTheme) : ThemeSettingsEvent()
     data class SaveCustomTheme(val colors: CustomThemeColors) : ThemeSettingsEvent()
     data class SelectFont(val font: AppFont) : ThemeSettingsEvent()
+    data class SelectCustomFont(val id: String?) : ThemeSettingsEvent()
     data class ToggleAmoledMode(val enabled: Boolean) : ThemeSettingsEvent()
     data class ToggleAmoledSurfacesMode(val enabled: Boolean) : ThemeSettingsEvent()
     data class SelectSettingsUiStyle(val style: SettingsUiStyle) : ThemeSettingsEvent()
@@ -107,6 +110,11 @@ class ThemeSettingsViewModel @Inject constructor(
                 }
         }
         viewModelScope.launch {
+            themeDataStore.customFontId
+                .distinctUntilChanged()
+                .collectLatest { id -> _uiState.update { it.copy(customFontId = id) } }
+        }
+        viewModelScope.launch {
             themeDataStore.amoledMode
                 .distinctUntilChanged()
                 .collectLatest { enabled ->
@@ -144,6 +152,7 @@ class ThemeSettingsViewModel @Inject constructor(
             is ThemeSettingsEvent.SelectTheme -> selectTheme(event.theme)
             is ThemeSettingsEvent.SaveCustomTheme -> saveCustomTheme(event.colors)
             is ThemeSettingsEvent.SelectFont -> selectFont(event.font)
+            is ThemeSettingsEvent.SelectCustomFont -> viewModelScope.launch { themeDataStore.setCustomFont(event.id) }
             is ThemeSettingsEvent.ToggleAmoledMode -> setAmoledMode(event.enabled)
             is ThemeSettingsEvent.ToggleAmoledSurfacesMode -> setAmoledSurfacesMode(event.enabled)
             is ThemeSettingsEvent.SelectSettingsUiStyle -> selectSettingsUiStyle(event.style)
@@ -170,7 +179,7 @@ class ThemeSettingsViewModel @Inject constructor(
     }
 
     private fun selectFont(font: AppFont) {
-        if (_uiState.value.selectedFont == font) return
+        if (_uiState.value.selectedFont == font && _uiState.value.customFontId == null) return
         viewModelScope.launch {
             themeDataStore.setFont(font)
         }

@@ -54,7 +54,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import java.util.Locale
 
 /** How a collection tab lays out its titles. */
-internal enum class CollectionViewStyle { GRID, MOSAIC, DECADES }
+internal enum class CollectionViewStyle { GRID, TOP10, MOSAIC, DECADES }
 
 /** Remembers the last chosen collection view on this device. */
 internal object CollectionViewPrefs {
@@ -71,6 +71,16 @@ internal object CollectionViewPrefs {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY, style.name).apply()
     }
+
+    fun sortByDate(context: Context): Boolean =
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SORT, false)
+
+    fun setSortByDate(context: Context, enabled: Boolean) {
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_SORT, enabled).apply()
+    }
+
+    private const val KEY_SORT = "sort_by_date"
 }
 
 private val YEAR = Regex("""(19|20)\d{2}""")
@@ -106,6 +116,7 @@ internal fun CollectionViewSwitcher(
                     text = stringResource(
                         when (style) {
                             CollectionViewStyle.GRID -> R.string.collection_view_grid
+                            CollectionViewStyle.TOP10 -> R.string.collection_view_top10
                             CollectionViewStyle.MOSAIC -> R.string.collection_view_mosaic
                             CollectionViewStyle.DECADES -> R.string.collection_view_decades
                         }
@@ -410,5 +421,84 @@ private fun DecadeHeader(label: String, count: Int) {
                 .height(1.dp)
                 .background(Color.White.copy(alpha = 0.15f))
         )
+    }
+}
+
+/** Release date as a sortable key: the ISO date when known, else the year. */
+private fun MetaPreview.dateKey(): String =
+    released?.takeIf { it.length >= 10 }?.substring(0, 10)
+        ?: yearOrNull()?.let { "$it-00-00" }
+        ?: ""
+
+/** Newest first; titles without a date go last. */
+internal fun List<MetaPreview>.sortedByReleaseDesc(): List<MetaPreview> =
+    sortedByDescending { it.dateKey() }
+
+/** Toggle chip: sort the collection by release date, newest first. */
+@Composable
+internal fun CollectionSortChip(enabled: Boolean, onToggle: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(50)
+    Card(
+        onClick = onToggle,
+        modifier = Modifier.onFocusChanged { focused = it.isFocused },
+        shape = CardDefaults.shape(shape),
+        scale = CardDefaults.scale(focusedScale = 1.04f),
+        colors = CardDefaults.colors(
+            containerColor = if (enabled) NuvioTheme.colors.Secondary else NuvioTheme.colors.BackgroundCard,
+            focusedContainerColor = if (enabled) NuvioTheme.colors.Secondary else NuvioTheme.colors.BackgroundElevated
+        ),
+        border = CardDefaults.border(focusedBorder = Border(accentFocusBorder(2.dp, focused), shape = shape))
+    ) {
+        Text(
+            text = (if (enabled) "✓ " else "") + stringResource(R.string.collection_sort_by_date),
+            color = if (enabled) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextPrimary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp)
+        )
+    }
+}
+
+/** Top 10: the first ten titles with big rank numbers, as on the home screen. */
+@Composable
+internal fun CollectionTop10Grid(
+    items: List<MetaPreview>,
+    posterCardStyle: PosterCardStyle,
+    isItemWatched: (MetaPreview) -> Boolean,
+    onOpen: (MetaPreview) -> Unit,
+    onFocused: (MetaPreview) -> Unit,
+    onLongPress: (MetaPreview) -> Unit
+) {
+    val top = remember(items) { items.take(10) }
+    LazyVerticalGrid(
+        state = rememberLazyGridState(),
+        columns = GridCells.Adaptive(minSize = posterCardStyle.width * 1.55f),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = NuvioTheme.spacing.xxxl,
+            end = NuvioTheme.spacing.md,
+            top = NuvioTheme.spacing.lg,
+            bottom = NuvioTheme.spacing.xxxl
+        ),
+        horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
+        verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
+    ) {
+        itemsIndexed(top, key = { index, item -> "top_${item.id}_$index" }) { index, item ->
+            com.nuvio.tv.ui.screens.home.ModernRankedCard(
+                rank = index + 1,
+                cardHeight = posterCardStyle.height
+            ) {
+                GridContentCard(
+                    item = item,
+                    posterCardStyle = posterCardStyle,
+                    isWatched = isItemWatched(item),
+                    showReleaseInfo = true,
+                    onFocused = { onFocused(item) },
+                    onClick = { onOpen(item) },
+                    onLongPress = { onLongPress(item) }
+                )
+            }
+        }
     }
 }
