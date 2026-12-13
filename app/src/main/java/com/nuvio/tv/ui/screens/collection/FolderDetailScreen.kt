@@ -405,7 +405,15 @@ private fun TabbedGridContent(
                 }
             }
         }
-        Spacer(modifier = Modifier.weight(1f))
+    }
+
+    // On its own line: a collection with many catalogs fills the header with tabs.
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl),
+        horizontalArrangement = Arrangement.End
+    ) {
         CollectionViewSwitcher(current = viewStyle) { style ->
             viewStyle = style
             CollectionViewPrefs.set(viewContext, style)
