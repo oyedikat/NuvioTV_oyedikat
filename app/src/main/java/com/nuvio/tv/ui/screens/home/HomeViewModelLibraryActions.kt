@@ -493,9 +493,9 @@ private fun MetaPreview.toLibraryEntryInput(addonBaseUrl: String?): LibraryEntry
     )
 }
 
-/** Flips one Modern home row between portrait and landscape posters. */
-fun HomeViewModel.toggleRowPosterOrientation(rowKey: String) {
+/** Sets the card style of one Modern home row; null follows the global setting. */
+fun HomeViewModel.setRowPosterStyle(rowKey: String, style: com.nuvio.tv.domain.model.HomeRowStyle?) {
     viewModelScope.launch {
-        layoutPreferenceDataStore.toggleRowPosterOrientation(rowKey)
+        layoutPreferenceDataStore.setRowPosterStyle(rowKey, style)
     }
 }

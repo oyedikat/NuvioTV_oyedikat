@@ -1055,6 +1055,8 @@ fun ModernHomeContent(
                 onFirstFrameRendered = onFirstFrameRenderedLambda
             )
 
+            com.nuvio.tv.ui.components.AmbientAccentGlow(modifier = Modifier.matchParentSize())
+
             val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight) {
                 Modifier
                     .align(Alignment.BottomStart)

@@ -263,8 +263,8 @@ class LayoutSettingsViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            layoutPreferenceDataStore.rowPosterOrientations.distinctUntilChanged().collectLatest { orientations ->
-                updateUiStateIfChanged { it.copy(customRowOrientationCount = orientations.size) }
+            layoutPreferenceDataStore.rowPosterStyles.distinctUntilChanged().collectLatest { styles ->
+                updateUiStateIfChanged { it.copy(customRowOrientationCount = styles.size) }
             }
         }
         viewModelScope.launch {
@@ -532,7 +532,7 @@ class LayoutSettingsViewModel @Inject constructor(
                 layoutPreferenceDataStore.setDynamicPosterAccentEnabled(event.enabled)
             }
             LayoutSettingsEvent.ClearRowPosterOrientations -> viewModelScope.launch {
-                layoutPreferenceDataStore.clearRowPosterOrientations()
+                layoutPreferenceDataStore.clearRowPosterStyles()
             }
             is LayoutSettingsEvent.SetModernHeroFullScreenBackdropEnabled -> setModernHeroFullScreenBackdropEnabled(event.enabled)
             is LayoutSettingsEvent.SetHeroSectionEnabled -> setHeroSectionEnabled(event.enabled)

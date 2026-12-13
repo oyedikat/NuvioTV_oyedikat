@@ -123,6 +123,7 @@ fun HomeScreen(
     // Row of the long-pressed poster (Modern layout only), for the orientation option.
     var posterOptionsRowKey by remember { mutableStateOf<String?>(null) }
     val onCatalogRowLongPress: (String) -> Unit = remember { { rowKey -> posterOptionsRowKey = rowKey } }
+    var rowStyleDialogKey by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(uiState.homeLayout) {
         if (uiState.homeLayout != HomeLayout.MODERN) {
@@ -451,9 +452,6 @@ fun HomeScreen(
     if (selectedPoster != null) {
         val item = selectedPoster.item
         val optionsRowKey = posterOptionsRowKey.takeIf { uiState.homeLayout == HomeLayout.MODERN }
-        val optionsRowLandscape = optionsRowKey?.let {
-            uiState.modernRowOrientations[it] ?: uiState.modernLandscapePostersEnabled
-        }
         val statusKey = homeItemStatusKey(item.id, item.apiType)
         val isSeries = isSeriesLikeType(item.apiType)
         HomePosterOptionsDialog(
@@ -464,9 +462,9 @@ fun HomeScreen(
             isWatched = movieWatchedStatus[statusKey] == true,
             isWatchedPending = statusKey in uiState.movieWatchedPending,
             onDismiss = { posterOptionsTarget = null },
-            rowLandscape = optionsRowLandscape,
-            onToggleRowOrientation = {
-                optionsRowKey?.let(viewModel::toggleRowPosterOrientation)
+            showRowStyle = optionsRowKey != null,
+            onOpenRowStyle = {
+                rowStyleDialogKey = optionsRowKey
                 posterOptionsTarget = null
             },
             onDetails = {
@@ -489,6 +487,18 @@ fun HomeScreen(
                 }
                 posterOptionsTarget = null
             }
+        )
+    }
+
+    val styleRowKey = rowStyleDialogKey
+    if (styleRowKey != null) {
+        HomeRowStyleDialog(
+            current = uiState.modernRowStyles[styleRowKey],
+            onSelect = { style ->
+                viewModel.setRowPosterStyle(styleRowKey, style)
+                rowStyleDialogKey = null
+            },
+            onDismiss = { rowStyleDialogKey = null }
         )
     }
 
@@ -812,8 +822,8 @@ private fun HomePosterOptionsDialog(
     isWatched: Boolean,
     isWatchedPending: Boolean,
     onDismiss: () -> Unit,
-    rowLandscape: Boolean? = null,
-    onToggleRowOrientation: () -> Unit = {},
+    showRowStyle: Boolean = false,
+    onOpenRowStyle: () -> Unit = {},
     onDetails: () -> Unit,
     onToggleLibrary: () -> Unit,
     onToggleWatched: () -> Unit
@@ -882,24 +892,59 @@ private fun HomePosterOptionsDialog(
             )
         }
 
-        if (rowLandscape != null) {
+        if (showRowStyle) {
             Button(
-                onClick = onToggleRowOrientation,
+                onClick = onOpenRowStyle,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.colors(
                     containerColor = NuvioTheme.colors.BackgroundCard,
                     contentColor = NuvioTheme.colors.TextPrimary
                 )
             ) {
-                Text(
-                    if (rowLandscape) {
-                        stringResource(R.string.home_row_show_portrait)
-                    } else {
-                        stringResource(R.string.home_row_show_landscape)
-                    }
-                )
+                Text(stringResource(R.string.home_row_style))
             }
         }
     }
 }
 
+
+
+/** Picks the card style of one Modern home row; "Default" follows the global setting. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun HomeRowStyleDialog(
+    current: com.nuvio.tv.domain.model.HomeRowStyle?,
+    onSelect: (com.nuvio.tv.domain.model.HomeRowStyle?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val firstFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { firstFocus.requestFocus() }
+    val options = listOf(
+        null to R.string.home_row_style_default,
+        com.nuvio.tv.domain.model.HomeRowStyle.PORTRAIT to R.string.home_row_style_portrait,
+        com.nuvio.tv.domain.model.HomeRowStyle.LANDSCAPE to R.string.home_row_style_landscape,
+        com.nuvio.tv.domain.model.HomeRowStyle.TOP10_PORTRAIT to R.string.home_row_style_top10_portrait,
+        com.nuvio.tv.domain.model.HomeRowStyle.TOP10_LANDSCAPE to R.string.home_row_style_top10_landscape
+    )
+    NuvioDialog(
+        onDismiss = onDismiss,
+        title = stringResource(R.string.home_row_style),
+        subtitle = stringResource(R.string.home_row_style_subtitle)
+    ) {
+        options.forEachIndexed { index, (style, label) ->
+            val selected = style == current
+            Button(
+                onClick = { onSelect(style) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (index == 0) Modifier.focusRequester(firstFocus) else Modifier),
+                colors = ButtonDefaults.colors(
+                    containerColor = if (selected) NuvioTheme.colors.Secondary.copy(alpha = 0.22f) else NuvioTheme.colors.BackgroundCard,
+                    contentColor = NuvioTheme.colors.TextPrimary
+                )
+            ) {
+                Text(if (selected) "✓  " + stringResource(label) else stringResource(label))
+            }
+        }
+    }
+}

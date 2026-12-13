@@ -3589,8 +3589,15 @@
     <string name="player_disc_title_failed">Bu başlık oynatılamadı</string>
     <string name="layout_dynamic_poster_accent">Vurgu rengini posterden al</string>
     <string name="layout_dynamic_poster_accent_sub">Vurgu rengi ve arka plan tonu, ana sayfada ve detay sayfasında odaktaki postere göre değişir.</string>
-    <string name="layout_row_orientations_reset">Satır yönlerini sıfırla</string>
-    <string name="layout_row_orientations_reset_sub">%1$d satır kendi yönünü kullanıyor. Bir satırı değiştirmek için postere uzun bas.</string>
+    <string name="layout_row_orientations_reset">Satır stillerini sıfırla</string>
+    <string name="layout_row_orientations_reset_sub">%1$d satırın kendi stili var. Değiştirmek için postere uzun bas.</string>
     <string name="home_row_show_landscape">Bu satırı yatay göster</string>
     <string name="home_row_show_portrait">Bu satırı dikey göster</string>
+    <string name="home_row_style">Satır stili</string>
+    <string name="home_row_style_subtitle">Bu satırdaki posterlerin görünümü</string>
+    <string name="home_row_style_default">Varsayılan (ayarlara uy)</string>
+    <string name="home_row_style_portrait">Dikey</string>
+    <string name="home_row_style_landscape">Yatay</string>
+    <string name="home_row_style_top10_portrait">Top 10 – dikey</string>
+    <string name="home_row_style_top10_landscape">Top 10 – yatay</string>
 </resources>

@@ -108,20 +108,21 @@ internal fun ModernSidebarBlurPanel(
     val bgCard = colors.BackgroundCard
     val borderBase = colors.Border
     val isAmoledBlack = bgElevated == Color.Black
-    val panelBackgroundBrush = remember(blurEnabled, isAmoledBlack, bgElevated, bgCard) {
+    val accent = colors.Secondary
+    val panelBackgroundBrush = remember(blurEnabled, isAmoledBlack, bgElevated, bgCard, accent) {
         val baseColor = if (isAmoledBlack) Color.Black else Color(0xFF161618)
-        val alpha = when {
-            blurEnabled -> 0.65f
-            isAmoledBlack -> 1f
-            else -> 0.97f
+        if (isAmoledBlack && !blurEnabled) {
+            Brush.verticalGradient(listOf(baseColor, baseColor))
+        } else {
+            // Frosted glass: tinted with the accent at the top, clearer towards the bottom.
+            val top = androidx.compose.ui.graphics.lerp(baseColor, accent, 0.16f)
+            val bottom = androidx.compose.ui.graphics.lerp(baseColor, accent, 0.05f)
+            val alpha = if (blurEnabled) 0.62f else 0.84f
+            Brush.verticalGradient(listOf(top.copy(alpha = alpha), bottom.copy(alpha = alpha + 0.06f)))
         }
-        Brush.verticalGradient(listOf(
-            baseColor.copy(alpha = alpha),
-            baseColor.copy(alpha = alpha)
-        ))
     }
     val panelBorderColor = remember(isAmoledBlack, blurEnabled, borderBase) {
-        if (!blurEnabled && isAmoledBlack) borderBase.copy(alpha = 0.9f) else Color.Transparent
+        if (!blurEnabled && isAmoledBlack) borderBase.copy(alpha = 0.9f) else Color.White.copy(alpha = 0.09f)
     }
 
     Column(

@@ -129,7 +129,9 @@ data class HeroCarouselRow(
     val hasMore: Boolean = false,
     val isLoading: Boolean = false,
     /** Orientation chosen for this row; null follows the global landscape setting. */
-    val useLandscapePosters: Boolean? = null
+    val useLandscapePosters: Boolean? = null,
+    /** Top 10 style: big rank numbers beside the first ten cards. */
+    val showRankNumbers: Boolean = false
 )
 
 @Immutable
@@ -205,6 +207,7 @@ internal fun resolveHeroSceneState(
 internal data class ModernCatalogRowBuildCacheEntry(
     val source: CatalogRow,
     val useLandscapePosters: Boolean,
+    val showRankNumbers: Boolean = false,
     val showCatalogTypeSuffix: Boolean,
     val showImdbRatings: Boolean,
     val localeTag: String,

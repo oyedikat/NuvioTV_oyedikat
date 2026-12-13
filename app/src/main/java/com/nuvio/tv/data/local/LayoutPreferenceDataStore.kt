@@ -33,6 +33,7 @@ import com.nuvio.tv.domain.model.EpisodeOptionsOverlayStyle
 import com.nuvio.tv.domain.model.FocusedPosterTrailerPlaybackTarget
 import com.nuvio.tv.domain.model.DetailImdbRatingsVisibility
 import com.nuvio.tv.domain.model.HomeLayout
+import com.nuvio.tv.domain.model.HomeRowStyle
 import com.nuvio.tv.domain.model.HomeImdbRatingsVisibility
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -83,6 +84,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val modernSidebarBlurEnabledKey = booleanPreferencesKey("modern_sidebar_blur_enabled")
     private val modernLandscapePostersEnabledKey = booleanPreferencesKey("modern_landscape_posters_enabled")
     private val rowPosterOrientationsKey = stringPreferencesKey("row_poster_orientations")
+    private val rowPosterStylesKey = stringPreferencesKey("row_poster_styles")
     private val dynamicPosterAccentEnabledKey = booleanPreferencesKey("dynamic_poster_accent_enabled")
     private val heroSectionEnabledKey = booleanPreferencesKey("hero_section_enabled")
     private val posterLabelsEnabledKey = booleanPreferencesKey("poster_labels_enabled")
@@ -260,9 +262,9 @@ class LayoutPreferenceDataStore @Inject constructor(
         prefs[modernLandscapePostersEnabledKey] ?: false
     }
 
-    /** Per-row poster orientation chosen on the Modern home: row key -> true for landscape. */
-    val rowPosterOrientations: Flow<Map<String, Boolean>> = profileFlow { prefs ->
-        parseRowOrientations(prefs[rowPosterOrientationsKey])
+    /** Per-row card style chosen on the Modern home. Rows without an entry follow the global setting. */
+    val rowPosterStyles: Flow<Map<String, HomeRowStyle>> = profileFlow { prefs ->
+        readRowStyles(prefs)
     }
 
     /** When on, the app accent follows the colours of the focused poster. */
@@ -636,22 +638,34 @@ class LayoutPreferenceDataStore @Inject constructor(
         }
     }
 
-    /**
-     * Flips one row between portrait and landscape. A choice equal to the global
-     * landscape setting is dropped, so the row follows the global setting again.
-     */
-    suspend fun toggleRowPosterOrientation(rowKey: String) {
+    /** Sets one row's style; null makes the row follow the global setting again. */
+    suspend fun setRowPosterStyle(rowKey: String, style: HomeRowStyle?) {
         store().edit { prefs ->
-            val globalLandscape = prefs[modernLandscapePostersEnabledKey] ?: false
-            val current = parseRowOrientations(prefs[rowPosterOrientationsKey])
-            val nextLandscape = !(current[rowKey] ?: globalLandscape)
-            val next = if (nextLandscape == globalLandscape) current - rowKey else current + (rowKey to nextLandscape)
-            prefs[rowPosterOrientationsKey] = gson.toJson(next)
+            val current = readRowStyles(prefs)
+            val next = if (style == null) current - rowKey else current + (rowKey to style)
+            prefs[rowPosterStylesKey] = gson.toJson(next.mapValues { it.value.name })
+            prefs.remove(rowPosterOrientationsKey)
         }
     }
 
-    suspend fun clearRowPosterOrientations() {
-        store().edit { prefs -> prefs.remove(rowPosterOrientationsKey) }
+    suspend fun clearRowPosterStyles() {
+        store().edit { prefs ->
+            prefs.remove(rowPosterStylesKey)
+            prefs.remove(rowPosterOrientationsKey)
+        }
+    }
+
+    /** Reads row styles, carrying over the older landscape/portrait-only choices. */
+    private fun readRowStyles(prefs: Preferences): Map<String, HomeRowStyle> {
+        val styles = runCatching {
+            val type = object : TypeToken<Map<String, String>>() {}.type
+            gson.fromJson<Map<String, String>>(prefs[rowPosterStylesKey] ?: "", type).orEmpty()
+        }.getOrDefault(emptyMap())
+            .mapNotNull { (key, name) -> HomeRowStyle.fromName(name)?.let { key to it } }
+            .toMap()
+        val legacy = parseRowOrientations(prefs[rowPosterOrientationsKey])
+            .mapValues { if (it.value) HomeRowStyle.LANDSCAPE else HomeRowStyle.PORTRAIT }
+        return legacy + styles
     }
 
     suspend fun setDynamicPosterAccentEnabled(enabled: Boolean) {

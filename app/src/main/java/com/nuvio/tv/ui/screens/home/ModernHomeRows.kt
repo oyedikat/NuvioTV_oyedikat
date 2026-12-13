@@ -42,6 +42,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.key
@@ -1036,7 +1037,9 @@ internal fun ModernRowSection(
                                 }
                             }
                             val placeholderFocusBlock = isPlaceholder && index > 0
-                            ModernCatalogRowItem(
+                            val showRank = row.showRankNumbers && index < MODERN_RANK_LIMIT
+                            val rankedCardHeight = if (useLandscapePosters) landscapeCatalogCardHeight else portraitCatalogCardHeight
+                            val catalogCard: @Composable () -> Unit = { ModernCatalogRowItem(
                                 item = item,
                                 payload = payload,
                                 rowKey = row.key,
@@ -1080,7 +1083,12 @@ internal fun ModernRowSection(
                                 } else {
                                     Modifier
                                 }
-                            )
+                            ) }
+                            if (showRank) {
+                                ModernRankedCard(rank = index + 1, cardHeight = rankedCardHeight, card = catalogCard)
+                            } else {
+                                catalogCard()
+                            }
                         }
                     }
                 }
@@ -1136,7 +1144,10 @@ private fun ModernCarouselCard(
     }
     val payload = item.payload as? ModernPayload.CollectionFolder
     val isCollectionFolder = item.payload is ModernPayload.CollectionFolder
-    val collectionFocusedState = if (isCollectionFolder) {
+    val posterGlowEnabled by com.nuvio.tv.ui.theme.PosterAccentController.enabled.collectAsState()
+    val catalogGlowActive = posterGlowEnabled && item.payload is ModernPayload.Catalog
+    // Focus state is also tracked for catalog posters while the poster glow is on.
+    val collectionFocusedState = if (isCollectionFolder || catalogGlowActive) {
         remember { mutableStateOf(false) }
     } else {
         null
@@ -1318,17 +1329,23 @@ private fun ModernCarouselCard(
         )
     }
     val isFastScrollingState = LocalFastScrollActive.current
-    val loadedCover = if (isCollectionFolder) {
+    val loadedCover = if (isCollectionFolder || catalogGlowActive) {
         remember(imageModel) { mutableStateOf<Image?>(null) }
     } else {
         null
     }
-    val cardFocusGlow = when (payload) {
-        is ModernPayload.CollectionFolder -> rememberArtworkBackedFocusGlow(
+    val cardFocusGlow = when {
+        payload != null -> rememberArtworkBackedFocusGlow(
             cover = loadedCover?.value,
             isFocused = collectionFocusedState?.value == true,
             fallbackSeed = "${item.title}:${payload.collectionTitle}",
             enabled = payload.focusGlowEnabled
+        )
+        catalogGlowActive -> rememberArtworkBackedFocusGlow(
+            cover = loadedCover?.value,
+            isFocused = collectionFocusedState?.value == true,
+            fallbackSeed = item.title,
+            enabled = catalogGlowActive
         )
         else -> Glow.None
     }
@@ -1406,6 +1423,7 @@ private fun ModernCarouselCard(
             containerColor = backgroundCardColor,
             focusedBorder = focusedBorder,
             focusedGlow = cardFocusGlow,
+            focusedScale = if (catalogGlowActive) MODERN_POSTER_FOCUS_SCALE else 1f,
             suppressFocusChrome = isFastScrollingState,
             contentModifier = cardDepthModifier
         ) {
@@ -1674,3 +1692,7 @@ private class AnimatedWidthNode(var width: State<Dp>) : LayoutModifierNode, Modi
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int) =
         measurable.maxIntrinsicHeight(width)
 }
+
+
+/** How much a focused poster grows while the poster glow is on. */
+private const val MODERN_POSTER_FOCUS_SCALE = 1.06f

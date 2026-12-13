@@ -2571,6 +2571,7 @@ private fun MetaDetailsContent(
         )
 
         // Single scrollable column with hero + content
+        com.nuvio.tv.ui.components.AmbientAccentGlow(modifier = Modifier.matchParentSize(), intensity = 0.8f)
         CompositionLocalProvider(
             // The hero grows to full height during a trailer; keep the list from
             // scrolling to follow the focused hero while it resizes.

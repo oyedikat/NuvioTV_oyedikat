@@ -3660,8 +3660,15 @@
     </plurals>
     <string name="layout_dynamic_poster_accent">Accent color from poster</string>
     <string name="layout_dynamic_poster_accent_sub">The accent color and background tint follow the poster in focus on the home screen and details page.</string>
-    <string name="layout_row_orientations_reset">Reset row orientations</string>
-    <string name="layout_row_orientations_reset_sub">%1$d rows use their own orientation. Long-press a poster to change a row.</string>
+    <string name="layout_row_orientations_reset">Reset row styles</string>
+    <string name="layout_row_orientations_reset_sub">%1$d rows have their own style. Long-press a poster to change one.</string>
     <string name="home_row_show_landscape">Show this row as landscape</string>
     <string name="home_row_show_portrait">Show this row as portrait</string>
+    <string name="home_row_style">Row style</string>
+    <string name="home_row_style_subtitle">How the posters in this row look</string>
+    <string name="home_row_style_default">Default (follow settings)</string>
+    <string name="home_row_style_portrait">Portrait</string>
+    <string name="home_row_style_landscape">Landscape</string>
+    <string name="home_row_style_top10_portrait">Top 10 – portrait</string>
+    <string name="home_row_style_top10_landscape">Top 10 – landscape</string>
 </resources>
