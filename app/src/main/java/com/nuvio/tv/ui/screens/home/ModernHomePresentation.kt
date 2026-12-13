@@ -20,6 +20,7 @@ internal data class ModernHomePresentationInput(
     val continueWatchingItems: List<ContinueWatchingItem>,
     val upcomingItems: List<ContinueWatchingItem>,
     val useLandscapePosters: Boolean,
+    val rowOrientations: Map<String, Boolean> = emptyMap(),
     val showCatalogTypeSuffix: Boolean,
     val showFullReleaseDate: Boolean,
     val showImdbRatings: Boolean,
@@ -140,12 +141,13 @@ internal fun buildModernHomePresentation(
                     renderedCatalogRows++
                     val rowKey = catalogRowKey(row)
                     activeCatalogKeys += rowKey
+                    val rowLandscape = input.rowOrientations[rowKey] ?: input.useLandscapePosters
                     val cached = cache.catalogRows[rowKey]
                     val currentLocaleTag = LocaleCache.localeTag
                     val canReuseMappedRow =
                         cached != null &&
                             cached.source == row &&
-                            cached.useLandscapePosters == input.useLandscapePosters &&
+                            cached.useLandscapePosters == rowLandscape &&
                             cached.showCatalogTypeSuffix == input.showCatalogTypeSuffix &&
                             cached.showImdbRatings == input.showImdbRatings &&
                             cached.localeTag == currentLocaleTag
@@ -175,6 +177,7 @@ internal fun buildModernHomePresentation(
                             supportsSkip = row.supportsSkip,
                             hasMore = row.hasMore,
                             isLoading = row.isLoading,
+                            useLandscapePosters = rowLandscape,
                             items = row.items.mapIndexed { itemIndex, item ->
                                 val occurrence = rowItemOccurrenceCounts.getOrDefault(item.id, 0)
                                 rowItemOccurrenceCounts[item.id] = occurrence + 1
@@ -182,7 +185,7 @@ internal fun buildModernHomePresentation(
                                 val cachedItem = rowItemCache[cacheKey]
                                 if (cachedItem != null &&
                                     cachedItem.source == item &&
-                                    cachedItem.useLandscapePosters == input.useLandscapePosters &&
+                                    cachedItem.useLandscapePosters == rowLandscape &&
                                     cachedItem.showFullReleaseDate == input.showFullReleaseDate &&
                                     cachedItem.showImdbRatings == input.showImdbRatings
                                 ) {
@@ -195,7 +198,7 @@ internal fun buildModernHomePresentation(
                                     val built = buildCatalogItem(
                                         item = item,
                                         row = row,
-                                        useLandscapePosters = input.useLandscapePosters,
+                                        useLandscapePosters = rowLandscape,
                                         occurrence = occurrence,
                                         strTypeMovie = strTypeMovie,
                                         strTypeSeries = strTypeSeries,
@@ -205,7 +208,7 @@ internal fun buildModernHomePresentation(
                                     ).copy(key = row.stableItemKey(item, occurrence))
                                     rowItemCache[cacheKey] = CachedCarouselItem(
                                         source = item,
-                                        useLandscapePosters = input.useLandscapePosters,
+                                        useLandscapePosters = rowLandscape,
                                         showFullReleaseDate = input.showFullReleaseDate,
                                         showImdbRatings = input.showImdbRatings,
                                         carouselItem = built
@@ -218,7 +221,7 @@ internal fun buildModernHomePresentation(
 
                     cache.catalogRows[rowKey] = ModernCatalogRowBuildCacheEntry(
                         source = row,
-                        useLandscapePosters = input.useLandscapePosters,
+                        useLandscapePosters = rowLandscape,
                         showCatalogTypeSuffix = input.showCatalogTypeSuffix,
                         showImdbRatings = input.showImdbRatings,
                         localeTag = currentLocaleTag,

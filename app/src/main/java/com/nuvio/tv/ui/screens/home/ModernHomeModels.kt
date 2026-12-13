@@ -127,7 +127,9 @@ data class HeroCarouselRow(
     val apiType: String? = null,
     val supportsSkip: Boolean = false,
     val hasMore: Boolean = false,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    /** Orientation chosen for this row; null follows the global landscape setting. */
+    val useLandscapePosters: Boolean? = null
 )
 
 @Immutable

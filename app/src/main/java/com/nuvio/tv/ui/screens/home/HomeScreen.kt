@@ -120,6 +120,9 @@ fun HomeScreen(
     var catalogLoadingStarted by rememberSaveable { mutableStateOf(false) }
     val homeRevealState = remember { MutableTransitionState(hasShownInitialHomeContent) }
     var posterOptionsTarget by remember { mutableStateOf<HomePosterOptionsTarget?>(null) }
+    // Row of the long-pressed poster (Modern layout only), for the orientation option.
+    var posterOptionsRowKey by remember { mutableStateOf<String?>(null) }
+    val onCatalogRowLongPress: (String) -> Unit = remember { { rowKey -> posterOptionsRowKey = rowKey } }
 
     LaunchedEffect(uiState.homeLayout) {
         if (uiState.homeLayout != HomeLayout.MODERN) {
@@ -399,7 +402,8 @@ fun HomeScreen(
                                 showContinueWatchingManualPlayOption = effectiveAutoplayEnabled,
                                 onNavigateToFolderDetail = onNavigateToFolderDetailStable,
                                 isCatalogItemWatched = isCatalogItemWatched,
-                                onCatalogItemLongPress = onCatalogItemLongPress
+                                onCatalogItemLongPress = onCatalogItemLongPress,
+                                onCatalogRowLongPress = onCatalogRowLongPress
                             )
                         }
                     }
@@ -441,8 +445,15 @@ fun HomeScreen(
     }
 
     val selectedPoster = posterOptionsTarget
+    if (selectedPoster == null && posterOptionsRowKey != null) {
+        LaunchedEffect(Unit) { posterOptionsRowKey = null }
+    }
     if (selectedPoster != null) {
         val item = selectedPoster.item
+        val optionsRowKey = posterOptionsRowKey.takeIf { uiState.homeLayout == HomeLayout.MODERN }
+        val optionsRowLandscape = optionsRowKey?.let {
+            uiState.modernRowOrientations[it] ?: uiState.modernLandscapePostersEnabled
+        }
         val statusKey = homeItemStatusKey(item.id, item.apiType)
         val isSeries = isSeriesLikeType(item.apiType)
         HomePosterOptionsDialog(
@@ -453,6 +464,11 @@ fun HomeScreen(
             isWatched = movieWatchedStatus[statusKey] == true,
             isWatchedPending = statusKey in uiState.movieWatchedPending,
             onDismiss = { posterOptionsTarget = null },
+            rowLandscape = optionsRowLandscape,
+            onToggleRowOrientation = {
+                optionsRowKey?.let(viewModel::toggleRowPosterOrientation)
+                posterOptionsTarget = null
+            },
             onDetails = {
                 onNavigateToDetail(item.id, item.apiType, selectedPoster.addonBaseUrl)
                 posterOptionsTarget = null
@@ -639,7 +655,8 @@ private fun ModernHomeRoute(
     showContinueWatchingManualPlayOption: Boolean,
     onNavigateToFolderDetail: (String, String) -> Unit = { _, _ -> },
     isCatalogItemWatched: (MetaPreview) -> Boolean,
-    onCatalogItemLongPress: (MetaPreview, String) -> Unit
+    onCatalogItemLongPress: (MetaPreview, String) -> Unit,
+    onCatalogRowLongPress: (String) -> Unit = {}
 ) {
     val focusState by viewModel.focusState.collectAsStateWithLifecycle()
     val scrollToTopTrigger by viewModel.scrollToTopTrigger.collectAsStateWithLifecycle()
@@ -769,6 +786,7 @@ private fun ModernHomeRoute(
         onRemoveContinueWatching = removeContinueWatching,
         isCatalogItemWatched = isCatalogItemWatched,
         onCatalogItemLongPress = onCatalogItemLongPress,
+        onCatalogRowLongPress = onCatalogRowLongPress,
         onNavigateToFolderDetail = onNavigateToFolderDetail,
         onItemFocus = remember(viewModel) {
             { item -> viewModel.onItemFocus(item) }
@@ -794,6 +812,8 @@ private fun HomePosterOptionsDialog(
     isWatched: Boolean,
     isWatchedPending: Boolean,
     onDismiss: () -> Unit,
+    rowLandscape: Boolean? = null,
+    onToggleRowOrientation: () -> Unit = {},
     onDetails: () -> Unit,
     onToggleLibrary: () -> Unit,
     onToggleWatched: () -> Unit
@@ -860,6 +880,25 @@ private fun HomePosterOptionsDialog(
                     stringResource(R.string.hero_mark_watched)
                 }
             )
+        }
+
+        if (rowLandscape != null) {
+            Button(
+                onClick = onToggleRowOrientation,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.colors(
+                    containerColor = NuvioTheme.colors.BackgroundCard,
+                    contentColor = NuvioTheme.colors.TextPrimary
+                )
+            ) {
+                Text(
+                    if (rowLandscape) {
+                        stringResource(R.string.home_row_show_portrait)
+                    } else {
+                        stringResource(R.string.home_row_show_landscape)
+                    }
+                )
+            }
         }
     }
 }

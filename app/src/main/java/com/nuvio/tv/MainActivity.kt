@@ -679,10 +679,18 @@ open class MainActivity : ComponentActivity() {
             }
             val discoverLocation = mainUiPrefs.discoverLocation
             val hideCalendar = mainUiPrefs.hideCalendar
+            val dynamicPosterAccentEnabled by key(activeProfileId) {
+                layoutPreferenceDataStore.dynamicPosterAccentEnabled
+            }.collectAsState(initial = false)
+            val posterAccent by com.nuvio.tv.ui.theme.PosterAccentController.accent.collectAsState()
+            LaunchedEffect(dynamicPosterAccentEnabled) {
+                com.nuvio.tv.ui.theme.PosterAccentController.setEnabled(dynamicPosterAccentEnabled)
+            }
 
             NuvioTheme(
                 appTheme = mainUiPrefs.theme,
                 customThemeColors = mainUiPrefs.customThemeColors,
+                dynamicAccent = posterAccent.takeIf { dynamicPosterAccentEnabled },
                 appFont = mainUiPrefs.font,
                 amoledMode = mainUiPrefs.amoledMode,
                 amoledSurfacesMode = mainUiPrefs.amoledSurfacesMode,

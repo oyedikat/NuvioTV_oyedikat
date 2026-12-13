@@ -492,3 +492,10 @@ private fun MetaPreview.toLibraryEntryInput(addonBaseUrl: String?): LibraryEntry
         addonBaseUrl = addonBaseUrl
     )
 }
+
+/** Flips one Modern home row between portrait and landscape posters. */
+fun HomeViewModel.toggleRowPosterOrientation(rowKey: String) {
+    viewModelScope.launch {
+        layoutPreferenceDataStore.toggleRowPosterOrientation(rowKey)
+    }
+}

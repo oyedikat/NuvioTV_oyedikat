@@ -517,6 +517,7 @@ internal fun ModernRowSection(
     onContinueWatchingOptions: (ContinueWatchingItem) -> Unit,
     isCatalogItemWatched: (MetaPreview) -> Boolean,
     onCatalogItemLongPress: (MetaPreview, String) -> Unit,
+    onCatalogRowLongPress: (String) -> Unit = {},
     onItemFocus: (MetaPreview) -> Unit,
     onPreloadAdjacentItem: (MetaPreview) -> Unit,
     enrichedCardArtStore: EnrichedCardArtStore,
@@ -1009,8 +1010,9 @@ internal fun ModernRowSection(
                             val isPlaceholder = payload is ModernPayload.Catalog &&
                                 payload.itemId.startsWith("__placeholder_")
                             val onLongPress: () -> Unit = when {
-                                payload is ModernPayload.Catalog && metaPreview != null -> remember(metaPreview, payload.addonBaseUrl) {
+                                payload is ModernPayload.Catalog && metaPreview != null -> remember(metaPreview, payload.addonBaseUrl, row.key) {
                                     {
+                                        onCatalogRowLongPress(row.key)
                                         onCatalogItemLongPress(metaPreview, payload.addonBaseUrl)
                                         Unit
                                     }

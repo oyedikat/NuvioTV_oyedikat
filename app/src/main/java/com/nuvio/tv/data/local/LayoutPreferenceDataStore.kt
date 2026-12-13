@@ -82,6 +82,8 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val legacyModernSidebarEnabledKey = booleanPreferencesKey("glass_sidepanel_enabled")
     private val modernSidebarBlurEnabledKey = booleanPreferencesKey("modern_sidebar_blur_enabled")
     private val modernLandscapePostersEnabledKey = booleanPreferencesKey("modern_landscape_posters_enabled")
+    private val rowPosterOrientationsKey = stringPreferencesKey("row_poster_orientations")
+    private val dynamicPosterAccentEnabledKey = booleanPreferencesKey("dynamic_poster_accent_enabled")
     private val heroSectionEnabledKey = booleanPreferencesKey("hero_section_enabled")
     private val posterLabelsEnabledKey = booleanPreferencesKey("poster_labels_enabled")
     private val modernPosterLabelsEnabledKey = booleanPreferencesKey("modern_poster_labels_enabled")
@@ -256,6 +258,16 @@ class LayoutPreferenceDataStore @Inject constructor(
 
     val modernLandscapePostersEnabled: Flow<Boolean> = profileFlow { prefs ->
         prefs[modernLandscapePostersEnabledKey] ?: false
+    }
+
+    /** Per-row poster orientation chosen on the Modern home: row key -> true for landscape. */
+    val rowPosterOrientations: Flow<Map<String, Boolean>> = profileFlow { prefs ->
+        parseRowOrientations(prefs[rowPosterOrientationsKey])
+    }
+
+    /** When on, the app accent follows the colours of the focused poster. */
+    val dynamicPosterAccentEnabled: Flow<Boolean> = profileFlow { prefs ->
+        prefs[dynamicPosterAccentEnabledKey] ?: true
     }
 
     val modernHeroFullScreenBackdropEnabled: Flow<Boolean> = profileFlow { prefs ->
@@ -624,6 +636,28 @@ class LayoutPreferenceDataStore @Inject constructor(
         }
     }
 
+    /**
+     * Flips one row between portrait and landscape. A choice equal to the global
+     * landscape setting is dropped, so the row follows the global setting again.
+     */
+    suspend fun toggleRowPosterOrientation(rowKey: String) {
+        store().edit { prefs ->
+            val globalLandscape = prefs[modernLandscapePostersEnabledKey] ?: false
+            val current = parseRowOrientations(prefs[rowPosterOrientationsKey])
+            val nextLandscape = !(current[rowKey] ?: globalLandscape)
+            val next = if (nextLandscape == globalLandscape) current - rowKey else current + (rowKey to nextLandscape)
+            prefs[rowPosterOrientationsKey] = gson.toJson(next)
+        }
+    }
+
+    suspend fun clearRowPosterOrientations() {
+        store().edit { prefs -> prefs.remove(rowPosterOrientationsKey) }
+    }
+
+    suspend fun setDynamicPosterAccentEnabled(enabled: Boolean) {
+        store().edit { prefs -> prefs[dynamicPosterAccentEnabledKey] = enabled }
+    }
+
     suspend fun setModernLandscapePostersEnabled(enabled: Boolean) {
         store().edit { prefs ->
             prefs[modernLandscapePostersEnabledKey] = enabled
@@ -964,6 +998,14 @@ class LayoutPreferenceDataStore @Inject constructor(
             .filter { it.isNotEmpty() }
             .distinct()
             .toList()
+    }
+
+    private fun parseRowOrientations(json: String?): Map<String, Boolean> {
+        if (json.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val type = object : TypeToken<Map<String, Boolean>>() {}.type
+            gson.fromJson<Map<String, Boolean>>(json, type).orEmpty()
+        }.getOrDefault(emptyMap())
     }
 
     private fun parseCustomTitles(json: String?): Map<String, String> {

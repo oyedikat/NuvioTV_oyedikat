@@ -139,6 +139,7 @@ fun ModernHomeContent(
     onMarkContinueWatchingWatched: (ContinueWatchingItem) -> Unit = {},
     isCatalogItemWatched: (MetaPreview) -> Boolean = { false },
     onCatalogItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> },
+    onCatalogRowLongPress: (String) -> Unit = {},
     onNavigateToFolderDetail: (String, String) -> Unit = { _, _ -> },
     onItemFocus: (MetaPreview) -> Unit = {},
     onPreloadAdjacentItem: (MetaPreview) -> Unit = {},
@@ -736,6 +737,7 @@ fun ModernHomeContent(
                     row?.items?.getOrNull(clampedIdx)
                 }
             }
+            ModernHeroAccentFollower(activeCarouselItemState)
 
             val resolvedHeroState = remember(activeCarouselItemState, enrichedPreviews, enrichingItemId, uiState.heroEnrichmentEnabled, uiState.homeImdbRatingsVisibility, failedEnrichmentIds) {
                 derivedStateOf {
@@ -1150,6 +1152,7 @@ fun ModernHomeContent(
                 onExpandedCatalogFocusKeyChange = onExpandedCatalogFocusKeyChangeLambda,
                 isCatalogItemWatched = isCatalogItemWatched,
                 onCatalogItemLongPress = onCatalogItemLongPress,
+                onCatalogRowLongPress = onCatalogRowLongPress,
                 enrichedCardArtStore = enrichedCardArtStore,
                 targetFocusStore = targetFocusStore,
                 onRapidHorizontalNavChange = onRapidHorizontalNavChangeLambda,
@@ -1276,4 +1279,12 @@ private fun ModernHeroSection(
 @Composable
 private fun IsolatedReadScope(content: @Composable () -> Unit) {
     content()
+}
+
+
+/** Feeds the focused carousel item's poster to the dynamic accent. Reads the state here so only this scope recomposes. */
+@Composable
+private fun ModernHeroAccentFollower(activeItem: androidx.compose.runtime.State<ModernCarouselItem?>) {
+    val hero = activeItem.value?.heroPreview
+    com.nuvio.tv.ui.theme.PosterAccentEffect(imageUrl = hero?.poster ?: hero?.backdrop)
 }

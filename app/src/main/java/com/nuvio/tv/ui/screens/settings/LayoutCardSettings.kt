@@ -332,6 +332,21 @@ internal fun LayoutPosterCardSection(
             onEvent(LayoutSettingsEvent.SetModernLandscapePostersEnabled(!uiState.modernLandscapePostersEnabled))
         }
     )
+    if (uiState.selectedLayout == HomeLayout.MODERN && uiState.customRowOrientationCount > 0) {
+        SettingsActionRow(
+            title = stringResource(R.string.layout_row_orientations_reset),
+            subtitle = stringResource(R.string.layout_row_orientations_reset_sub, uiState.customRowOrientationCount),
+            onClick = { onEvent(LayoutSettingsEvent.ClearRowPosterOrientations) }
+        )
+    }
+    SettingsToggleRow(
+        title = stringResource(R.string.layout_dynamic_poster_accent),
+        subtitle = stringResource(R.string.layout_dynamic_poster_accent_sub),
+        checked = uiState.dynamicPosterAccentEnabled,
+        onToggle = {
+            onEvent(LayoutSettingsEvent.SetDynamicPosterAccentEnabled(!uiState.dynamicPosterAccentEnabled))
+        }
+    )
     SettingsToggleRow(
         title = stringResource(R.string.layout_always_show_landscape_clearlogo),
         subtitle = stringResource(R.string.layout_always_show_landscape_clearlogo_sub),

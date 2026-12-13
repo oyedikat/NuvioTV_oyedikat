@@ -3587,4 +3587,10 @@
     <string name="player_disc_title_extra">Ek İçerik · %1$d dk</string>
     <string name="player_disc_title_subtitles">Altyazılar %1$s</string>
     <string name="player_disc_title_failed">Bu başlık oynatılamadı</string>
+    <string name="layout_dynamic_poster_accent">Vurgu rengini posterden al</string>
+    <string name="layout_dynamic_poster_accent_sub">Vurgu rengi ve arka plan tonu, ana sayfada ve detay sayfasında odaktaki postere göre değişir.</string>
+    <string name="layout_row_orientations_reset">Satır yönlerini sıfırla</string>
+    <string name="layout_row_orientations_reset_sub">%1$d satır kendi yönünü kullanıyor. Bir satırı değiştirmek için postere uzun bas.</string>
+    <string name="home_row_show_landscape">Bu satırı yatay göster</string>
+    <string name="home_row_show_portrait">Bu satırı dikey göster</string>
 </resources>

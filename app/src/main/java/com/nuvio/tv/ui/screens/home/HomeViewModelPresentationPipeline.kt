@@ -197,6 +197,14 @@ internal fun HomeViewModel.observeLayoutPreferencesPipeline() {
     }
 
     viewModelScope.launch {
+        layoutPreferenceDataStore.rowPosterOrientations
+            .distinctUntilChanged()
+            .collect { orientations ->
+                _uiState.update { it.copy(modernRowOrientations = orientations) }
+            }
+    }
+
+    viewModelScope.launch {
         var emittedInitialLayoutPrefs = false
         combine(
             baseLayoutUiPrefsFlow,
@@ -359,6 +367,7 @@ internal fun HomeViewModel.observeModernHomePresentationPipeline() {
                             continueWatchingItems = overlay.continueWatchingItems,
                             upcomingItems = overlay.upcomingItems,
                             useLandscapePosters = state.modernLandscapePostersEnabled,
+                            rowOrientations = state.modernRowOrientations,
                             showCatalogTypeSuffix = state.catalogTypeSuffixEnabled,
                             showFullReleaseDate = state.showFullReleaseDate,
                             showImdbRatings = state.homeImdbRatingsVisibility.showRatings,
@@ -375,6 +384,7 @@ internal fun HomeViewModel.observeModernHomePresentationPipeline() {
                                 && old.continueWatchingItems == new.continueWatchingItems
                                 && old.upcomingItems == new.upcomingItems
                                 && old.useLandscapePosters == new.useLandscapePosters
+                                && old.rowOrientations == new.rowOrientations
                                 && old.showCatalogTypeSuffix == new.showCatalogTypeSuffix
                                 && old.showFullReleaseDate == new.showFullReleaseDate
                                 && old.showImdbRatings == new.showImdbRatings

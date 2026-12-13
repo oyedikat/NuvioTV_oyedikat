@@ -3658,4 +3658,10 @@
         <item quantity="one">%d clip</item>
         <item quantity="other">%d clips</item>
     </plurals>
+    <string name="layout_dynamic_poster_accent">Accent color from poster</string>
+    <string name="layout_dynamic_poster_accent_sub">The accent color and background tint follow the poster in focus on the home screen and details page.</string>
+    <string name="layout_row_orientations_reset">Reset row orientations</string>
+    <string name="layout_row_orientations_reset_sub">%1$d rows use their own orientation. Long-press a poster to change a row.</string>
+    <string name="home_row_show_landscape">Show this row as landscape</string>
+    <string name="home_row_show_portrait">Show this row as portrait</string>
 </resources>

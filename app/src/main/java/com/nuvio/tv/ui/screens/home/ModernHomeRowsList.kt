@@ -98,6 +98,7 @@ internal fun ModernHomeRowsList(
     onExpandedCatalogFocusKeyChange: (String?) -> Unit,
     isCatalogItemWatched: (MetaPreview) -> Boolean,
     onCatalogItemLongPress: (MetaPreview, String) -> Unit,
+    onCatalogRowLongPress: (String) -> Unit = {},
     onItemFocus: (MetaPreview) -> Unit,
     onPreloadAdjacentItem: (MetaPreview) -> Unit,
     enrichedCardArtStore: EnrichedCardArtStore,
@@ -188,8 +189,9 @@ internal fun ModernHomeRowsList(
                         for (i in 0 until minOf(prefetchItemsPerRow, row.items.list.size)) {
                             val item = row.items.list[i]
                             val url = item.imageUrl ?: continue
+                            val rowLandscape = row.useLandscapePosters ?: useLandscapePosters
                             val metrics = item.catalogCardRequestMetrics(
-                                useLandscapePosters = useLandscapePosters,
+                                useLandscapePosters = rowLandscape,
                                 portraitCardWidth = portraitCatalogCardWidth,
                                 portraitCardHeight = portraitCatalogCardHeight,
                                 landscapeCardWidth = landscapeCatalogCardWidth,
@@ -198,7 +200,7 @@ internal fun ModernHomeRowsList(
                             val wPx = with(density) { metrics.width.roundToPx() }
                             val hPx = with(density) { metrics.height.roundToPx() }
                             if (wPx <= 0 || hPx <= 0) continue
-                            val landscapeCustomPoster = useLandscapePosters && !alwaysShowLandscapeClearlogo &&
+                            val landscapeCustomPoster = rowLandscape && !alwaysShowLandscapeClearlogo &&
                                 !item.metaPreview?.landscapePoster.isNullOrBlank()
                             val cacheKey = cardImageMemoryCacheKey(url, wPx, hPx, item.cardImageFallbackUrl(landscapeCustomPoster))
                             if (verticalPrefetchImageLoader.memoryCache?.get(cacheKey) != null) continue
@@ -450,7 +452,7 @@ internal fun ModernHomeRowsList(
                     pendingRowFocusNonce = pendingRowFocusNonce,
                     onPendingRowFocusCleared = onPendingRowFocusCleared,
                     onRowItemFocused = stableOnRowItemFocused,
-                    useLandscapePosters = useLandscapePosters,
+                    useLandscapePosters = row.useLandscapePosters ?: useLandscapePosters,
                     alwaysShowLandscapeClearlogo = alwaysShowLandscapeClearlogo,
                     showLabels = showLabels,
                     posterCardCornerRadius = posterCardCornerRadius,
@@ -475,6 +477,7 @@ internal fun ModernHomeRowsList(
                     onContinueWatchingOptions = stableOnContinueWatchingOptions,
                     isCatalogItemWatched = isCatalogItemWatched,
                     onCatalogItemLongPress = onCatalogItemLongPress,
+                    onCatalogRowLongPress = onCatalogRowLongPress,
                     onItemFocus = onItemFocus,
                     onPreloadAdjacentItem = onPreloadAdjacentItem,
                     enrichedCardArtStore = enrichedCardArtStore,
