@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -302,6 +303,14 @@ private fun TabbedGridContent(
 ) {
     val tabFocusRequesters = remember(uiState.tabs.size) { uiState.tabs.indices.map { FocusRequester() } }
     var gridHasFocus by remember { mutableStateOf(false) }
+    val viewContext = androidx.compose.ui.platform.LocalContext.current
+    var viewStyle by remember { mutableStateOf(CollectionViewPrefs.get(viewContext)) }
+    var focusedMeta by remember(uiState.selectedTabIndex) { mutableStateOf<MetaPreview?>(null) }
+    // The accent follows the title in focus, as on the home screen.
+    com.nuvio.tv.ui.theme.PosterAccentEffect(
+        imageUrl = focusedMeta?.let { it.poster ?: it.background },
+        settleMillis = 0L
+    )
     var gridScrollToTopTrigger by remember { mutableIntStateOf(0) }
 
     // Grid Back: focus on grid -> move focus to active tab (grid stays scrolled).
@@ -395,6 +404,11 @@ private fun TabbedGridContent(
                     }
                 }
             }
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        CollectionViewSwitcher(current = viewStyle) { style ->
+            viewStyle = style
+            CollectionViewPrefs.set(viewContext, style)
         }
     }
 
@@ -511,8 +525,33 @@ private fun TabbedGridContent(
                     }
             }
 
+            val openItem: (MetaPreview) -> Unit = { item ->
+                HeroBackdropState.update(item.backdropUrl)
+                onNavigateToDetail(item.id, item.apiType, currentTab.catalogRow.addonBaseUrl)
+            }
+            val loadMoreIfPossible: () -> Unit = {
+                if (catalogRow.hasMore && !catalogRow.isLoading) onLoadMore()
+            }
             val globalLandscape = LocalLandscapePosterMode.current
-            LazyVerticalGrid(
+            Row(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+            when (viewStyle) {
+            CollectionViewStyle.MOSAIC -> CollectionMosaicGrid(
+                items = items,
+                onOpen = openItem,
+                onFocused = { focusedMeta = it },
+                onLoadMore = loadMoreIfPossible
+            )
+            CollectionViewStyle.DECADES -> CollectionDecadeGrid(
+                items = items,
+                posterCardStyle = posterCardStyle,
+                isItemWatched = isItemWatched,
+                onOpen = openItem,
+                onFocused = { focusedMeta = it },
+                onLongPress = { onItemLongPress(it, currentTab.catalogRow.addonBaseUrl) },
+                onLoadMore = loadMoreIfPossible
+            )
+            CollectionViewStyle.GRID -> LazyVerticalGrid(
                 state = gridState,
                 columns = GridCells.Adaptive(minSize = if (globalLandscape) posterCardStyle.height else posterCardStyle.width),
                 modifier = Modifier
@@ -543,7 +582,10 @@ private fun TabbedGridContent(
                         focusRequester = focusReq,
                         isWatched = isItemWatched(item),
                         showReleaseInfo = true,
-                        onFocused = { lastFocusedItemKey = itemKey },
+                        onFocused = {
+                            lastFocusedItemKey = itemKey
+                            focusedMeta = item
+                        },
                         onClick = {
                             HeroBackdropState.update(item.backdropUrl)
                             onNavigateToDetail(
@@ -613,6 +655,10 @@ private fun TabbedGridContent(
                         }
                     }
                 }
+            }
+            }
+            }
+            CollectionInfoPanel(meta = focusedMeta)
             }
         }
     }

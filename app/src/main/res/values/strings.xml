@@ -3686,4 +3686,9 @@
     <string name="seekr_saved">Seekr key saved</string>
     <string name="seekr_clear">Clear</string>
     <string name="seekr_save">Save</string>
+    <string name="collection_view_grid">Grid</string>
+    <string name="collection_view_mosaic">Mosaic</string>
+    <string name="collection_view_decades">Decades</string>
+    <string name="collection_decade_count">%1$d titles</string>
+    <string name="collection_decade_other">Unknown year</string>
 </resources>

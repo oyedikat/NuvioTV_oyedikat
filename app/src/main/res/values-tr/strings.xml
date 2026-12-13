@@ -3615,4 +3615,9 @@
     <string name="seekr_saved">Seekr anahtarı kaydedildi</string>
     <string name="seekr_clear">Temizle</string>
     <string name="seekr_save">Kaydet</string>
+    <string name="collection_view_grid">Izgara</string>
+    <string name="collection_view_mosaic">Mozaik</string>
+    <string name="collection_view_decades">On yıllar</string>
+    <string name="collection_decade_count">%1$d yapım</string>
+    <string name="collection_decade_other">Yılı bilinmeyen</string>
 </resources>
