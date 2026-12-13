@@ -1324,7 +1324,15 @@ private fun ModernCarouselCard(
     var longPressTriggered by remember { mutableStateOf(false) }
     val longPressKeyTracker = rememberLongPressKeyTracker()
     val backgroundCardColor = NuvioTheme.colors.BackgroundCard
-    val focusRingBorder = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
+    val ringWidth = NuvioTheme.spacing.xxs
+    // Only the focused card reads the live accent, so an accent change redraws one
+    // card instead of every card on screen.
+    val focusRingBorder = if (catalogGlowActive && collectionFocusedState?.value == true) {
+        val accentBrush = NuvioTheme.colors.accentFocusRingBrush()
+        remember(accentBrush, ringWidth) { androidx.compose.foundation.BorderStroke(ringWidth, accentBrush) }
+    } else {
+        NuvioTheme.focusRing.border(ringWidth)
+    }
     val titleMedium = MaterialTheme.typography.titleMedium
     val backgroundPainter = remember(backgroundCardColor) { ColorPainter(backgroundCardColor) }
     val focusedBorder = remember(cardShape, focusRingBorder) {

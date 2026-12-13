@@ -148,6 +148,13 @@ class NuvioColorScheme(
     // Every card reads the ring colours: they stay on the theme so a poster accent
     // change does not recompose all visible cards.
     val FocusRing = basePalette.focusRing
+
+    /**
+     * Focus ring brush in the live accent (poster colour). Read it only where a card
+     * is focused: reading it subscribes the caller to every accent change.
+     */
+    fun accentFocusRingBrush(): androidx.compose.ui.graphics.Brush =
+        createThemeBrush(accentPalette.focusRingGradient)
     val FocusBackground = basePalette.focusBackground
     val FocusContent = NuvioPrimitives.white
     val FocusScrim = NuvioPrimitives.black.copy(alpha = 0.32f)
