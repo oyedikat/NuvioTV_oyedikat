@@ -180,8 +180,8 @@ android {
         buildConfigField("String", "SENTRY_DSN", buildConfigString(sentryDsn))
 
         // In-app updater (GitHub Releases)
-        buildConfigField("String", "GITHUB_OWNER", "\"NuvioMedia\"")
-        buildConfigField("String", "GITHUB_REPO", "\"NuvioTV\"")
+        buildConfigField("String", "GITHUB_OWNER", "\"oyedikat\"")
+        buildConfigField("String", "GITHUB_REPO", "\"NuvioTV_oyedikat\"")
     }
 
     flavorDimensions += "distribution"
@@ -372,6 +372,10 @@ androidComponents {
     onVariants(selector().withBuildType("debug")) { variant ->
         val isPlaystore = variant.productFlavors.any { it.second == "playstore" }
         variant.applicationId.set(if (isPlaystore) "com.nuvio.appdebug" else "com.nuviodebug.com")
+    }
+    // "Nuvio Alpha": the fork's release installs next to the official app.
+    onVariants(selector().withBuildType("release").withFlavor("distribution" to "full")) { variant ->
+        variant.applicationId.set("com.nuvio.tv.alpha")
     }
     // Only the full flavor ships the in-app updater.
     onVariants(selector().withFlavor("distribution" to "full")) { variant ->
