@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.domain.model.HomeRowDecoration
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import android.view.KeyEvent as AndroidKeyEvent
@@ -1037,7 +1038,7 @@ internal fun ModernRowSection(
                                 }
                             }
                             val placeholderFocusBlock = isPlaceholder && index > 0
-                            val showRank = row.showRankNumbers && index < MODERN_RANK_LIMIT
+                            val showRank = row.decoration == HomeRowDecoration.RANK && index < MODERN_RANK_LIMIT
                             val rankedCardHeight = if (useLandscapePosters) landscapeCatalogCardHeight else portraitCatalogCardHeight
                             val catalogCard: @Composable () -> Unit = { ModernCatalogRowItem(
                                 item = item,
@@ -1084,10 +1085,14 @@ internal fun ModernRowSection(
                                     Modifier
                                 }
                             ) }
-                            if (showRank) {
-                                ModernRankedCard(rank = index + 1, cardHeight = rankedCardHeight, card = catalogCard)
-                            } else {
-                                catalogCard()
+                            when {
+                                showRank -> ModernRankedCard(rank = index + 1, cardHeight = rankedCardHeight, card = catalogCard)
+                                row.decoration == HomeRowDecoration.TIMELINE -> ModernTimelineCard(
+                                    year = metaPreview?.let { timelineYear(it.releaseInfo, it.released) },
+                                    itemSpacing = NuvioTheme.spacing.md,
+                                    card = catalogCard
+                                )
+                                else -> catalogCard()
                             }
                         }
                     }

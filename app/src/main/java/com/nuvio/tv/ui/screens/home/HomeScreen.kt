@@ -924,7 +924,9 @@ private fun HomeRowStyleDialog(
         com.nuvio.tv.domain.model.HomeRowStyle.PORTRAIT to R.string.home_row_style_portrait,
         com.nuvio.tv.domain.model.HomeRowStyle.LANDSCAPE to R.string.home_row_style_landscape,
         com.nuvio.tv.domain.model.HomeRowStyle.TOP10_PORTRAIT to R.string.home_row_style_top10_portrait,
-        com.nuvio.tv.domain.model.HomeRowStyle.TOP10_LANDSCAPE to R.string.home_row_style_top10_landscape
+        com.nuvio.tv.domain.model.HomeRowStyle.TOP10_LANDSCAPE to R.string.home_row_style_top10_landscape,
+        com.nuvio.tv.domain.model.HomeRowStyle.TIMELINE to R.string.home_row_style_timeline,
+        com.nuvio.tv.domain.model.HomeRowStyle.TIMELINE_LANDSCAPE to R.string.home_row_style_timeline_landscape
     )
     NuvioDialog(
         onDismiss = onDismiss,

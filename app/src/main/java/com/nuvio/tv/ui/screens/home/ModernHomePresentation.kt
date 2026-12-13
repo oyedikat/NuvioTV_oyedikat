@@ -143,14 +143,14 @@ internal fun buildModernHomePresentation(
                     activeCatalogKeys += rowKey
                     val rowStyle = input.rowStyles[rowKey]
                     val rowLandscape = rowStyle?.isLandscape ?: input.useLandscapePosters
-                    val rowShowsRank = rowStyle?.showsRank == true
+                    val rowDecoration = rowStyle?.decoration ?: com.nuvio.tv.domain.model.HomeRowDecoration.NONE
                     val cached = cache.catalogRows[rowKey]
                     val currentLocaleTag = LocaleCache.localeTag
                     val canReuseMappedRow =
                         cached != null &&
                             cached.source == row &&
                             cached.useLandscapePosters == rowLandscape &&
-                            cached.showRankNumbers == rowShowsRank &&
+                            cached.decoration == rowDecoration &&
                             cached.showCatalogTypeSuffix == input.showCatalogTypeSuffix &&
                             cached.showImdbRatings == input.showImdbRatings &&
                             cached.localeTag == currentLocaleTag
@@ -181,7 +181,7 @@ internal fun buildModernHomePresentation(
                             hasMore = row.hasMore,
                             isLoading = row.isLoading,
                             useLandscapePosters = rowLandscape,
-                            showRankNumbers = rowShowsRank,
+                            decoration = rowDecoration,
                             items = row.items.mapIndexed { itemIndex, item ->
                                 val occurrence = rowItemOccurrenceCounts.getOrDefault(item.id, 0)
                                 rowItemOccurrenceCounts[item.id] = occurrence + 1
@@ -226,7 +226,7 @@ internal fun buildModernHomePresentation(
                     cache.catalogRows[rowKey] = ModernCatalogRowBuildCacheEntry(
                         source = row,
                         useLandscapePosters = rowLandscape,
-                        showRankNumbers = rowShowsRank,
+                        decoration = rowDecoration,
                         showCatalogTypeSuffix = input.showCatalogTypeSuffix,
                         showImdbRatings = input.showImdbRatings,
                         localeTag = currentLocaleTag,

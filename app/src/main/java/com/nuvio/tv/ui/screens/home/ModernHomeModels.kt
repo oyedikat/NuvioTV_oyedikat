@@ -130,8 +130,8 @@ data class HeroCarouselRow(
     val isLoading: Boolean = false,
     /** Orientation chosen for this row; null follows the global landscape setting. */
     val useLandscapePosters: Boolean? = null,
-    /** Top 10 style: big rank numbers beside the first ten cards. */
-    val showRankNumbers: Boolean = false
+    /** Rank numbers (Top 25) or a timeline drawn around this row's cards. */
+    val decoration: com.nuvio.tv.domain.model.HomeRowDecoration = com.nuvio.tv.domain.model.HomeRowDecoration.NONE
 )
 
 @Immutable
@@ -207,7 +207,7 @@ internal fun resolveHeroSceneState(
 internal data class ModernCatalogRowBuildCacheEntry(
     val source: CatalogRow,
     val useLandscapePosters: Boolean,
-    val showRankNumbers: Boolean = false,
+    val decoration: com.nuvio.tv.domain.model.HomeRowDecoration = com.nuvio.tv.domain.model.HomeRowDecoration.NONE,
     val showCatalogTypeSuffix: Boolean,
     val showImdbRatings: Boolean,
     val localeTag: String,

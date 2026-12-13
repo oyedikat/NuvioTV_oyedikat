@@ -3669,6 +3669,8 @@
     <string name="home_row_style_default">Default (follow settings)</string>
     <string name="home_row_style_portrait">Portrait</string>
     <string name="home_row_style_landscape">Landscape</string>
-    <string name="home_row_style_top10_portrait">Top 10 – portrait</string>
-    <string name="home_row_style_top10_landscape">Top 10 – landscape</string>
+    <string name="home_row_style_top10_portrait">Top 25 – portrait</string>
+    <string name="home_row_style_top10_landscape">Top 25 – landscape</string>
+    <string name="home_row_style_timeline">Timeline – portrait</string>
+    <string name="home_row_style_timeline_landscape">Timeline – landscape</string>
 </resources>

@@ -3598,6 +3598,8 @@
     <string name="home_row_style_default">Varsayılan (ayarlara uy)</string>
     <string name="home_row_style_portrait">Dikey</string>
     <string name="home_row_style_landscape">Yatay</string>
-    <string name="home_row_style_top10_portrait">Top 10 – dikey</string>
-    <string name="home_row_style_top10_landscape">Top 10 – yatay</string>
+    <string name="home_row_style_top10_portrait">Top 25 – dikey</string>
+    <string name="home_row_style_top10_landscape">Top 25 – yatay</string>
+    <string name="home_row_style_timeline">Zaman çizelgesi – dikey</string>
+    <string name="home_row_style_timeline_landscape">Zaman çizelgesi – yatay</string>
 </resources>
