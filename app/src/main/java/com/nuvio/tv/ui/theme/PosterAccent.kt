@@ -103,7 +103,7 @@ object PosterAccentController {
 @Composable
 fun PosterAccentEffect(
     imageUrl: String?,
-    settleMillis: Long = 120L
+    settleMillis: Long = 40L
 ) {
     val context = LocalContext.current
     val enabled by PosterAccentController.enabled.collectAsState()

@@ -28,7 +28,7 @@ fun AmbientAccentGlow(
     if (!enabled) return
     val accent by animateColorAsState(
         targetValue = NuvioTheme.colors.Secondary,
-        animationSpec = tween(durationMillis = 350),
+        animationSpec = tween(durationMillis = 250),
         label = "ambientAccent"
     )
     Box(

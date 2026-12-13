@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.theme
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -60,26 +62,38 @@ fun NuvioTheme(
     amoledSurfacesMode: Boolean = false,
     settingsUiStyle: SettingsUiStyle = SettingsUiStyle.CLASSIC,
     customThemeColors: CustomThemeColors = CustomThemeColors.Default,
-    dynamicAccent: CustomThemeColors? = null,
+    dynamicAccentEnabled: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val palette = androidx.compose.runtime.remember(appTheme, customThemeColors, dynamicAccent) {
-        dynamicAccent?.toColorPalette() ?: ThemeColors.getColorPalette(appTheme, customThemeColors)
+    val basePalette = androidx.compose.runtime.remember(appTheme, customThemeColors) {
+        ThemeColors.getColorPalette(appTheme, customThemeColors)
     }
-    val focusRingStyle = createFocusRingStyle(palette)
-    val colorScheme = NuvioColorScheme(
-        palette = palette,
-        amoledMode = amoledMode,
-        amoledSurfacesMode = amoledSurfacesMode
-    )
-    val typography = buildNuvioTypography(getFontFamily(appFont))
-    val textStyles = buildNuvioTextStyles(typography)
+    // The poster accent is only read where accent colours are drawn: changing it must
+    // not rebuild the whole tree, which made D-pad scrolling stutter on slow TV boxes.
+    val posterAccent = PosterAccentController.accent.collectAsState()
+    val accentPalette = androidx.compose.runtime.remember(basePalette, dynamicAccentEnabled) {
+        derivedStateOf {
+            if (dynamicAccentEnabled) posterAccent.value?.toColorPalette() ?: basePalette else basePalette
+        }
+    }
+    val palette = basePalette
+    val focusRingStyle = androidx.compose.runtime.remember(accentPalette) { createFocusRingStyle(accentPalette) }
+    val colorScheme = androidx.compose.runtime.remember(basePalette, amoledMode, amoledSurfacesMode, accentPalette) {
+        NuvioColorScheme(
+            palette = basePalette,
+            amoledMode = amoledMode,
+            amoledSurfacesMode = amoledSurfacesMode,
+            accent = accentPalette
+        )
+    }
+    val typography = androidx.compose.runtime.remember(appFont) { buildNuvioTypography(getFontFamily(appFont)) }
+    val textStyles = androidx.compose.runtime.remember(typography) { buildNuvioTextStyles(typography) }
 
     val materialColorScheme = darkColorScheme(
         primary = colorScheme.Primary,
         onPrimary = colorScheme.OnPrimary,
-        secondary = colorScheme.Secondary,
-        onSecondary = colorScheme.OnSecondary,
+        secondary = basePalette.secondary,
+        onSecondary = basePalette.onSecondary,
         background = colorScheme.Background,
         surface = colorScheme.Surface,
         surfaceVariant = colorScheme.SurfaceVariant,
@@ -94,8 +108,8 @@ fun NuvioTheme(
         backgroundCard = colorScheme.BackgroundCard,
         textSecondary = colorScheme.TextSecondary,
         textTertiary = colorScheme.TextTertiary,
-        focusRing = colorScheme.FocusRing,
-        focusBackground = colorScheme.FocusBackground,
+        focusRing = basePalette.focusRing,
+        focusBackground = basePalette.focusBackground,
         rating = colorScheme.Rating
     )
 

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.theme
 
+import androidx.compose.runtime.State
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -102,8 +103,18 @@ data class NuvioContrastPair(
 class NuvioColorScheme(
     palette: ThemeColorPalette,
     amoledMode: Boolean = false,
-    amoledSurfacesMode: Boolean = false
+    amoledSurfacesMode: Boolean = false,
+    /**
+     * Accent that may change while the app runs (colour taken from the poster in focus).
+     * Accent colours are read through it, so a change only touches what uses them,
+     * not the whole screen.
+     */
+    accent: State<ThemeColorPalette>? = null
 ) {
+    private val basePalette = palette
+    private val accentState = accent
+    private val accentPalette: ThemeColorPalette get() = accentState?.value ?: basePalette
+
     private val pureBlack = NuvioPrimitives.black
     private val pureBlackSurfaces = amoledMode && amoledSurfacesMode
 
@@ -123,10 +134,10 @@ class NuvioColorScheme(
     val Primary = NuvioPrimitives.neutral500
     val PrimaryVariant = NuvioPrimitives.neutral650
     val OnPrimary = NuvioPrimitives.white
-    val Secondary = palette.secondary
-    val SecondaryVariant = palette.secondaryVariant
-    val OnSecondary = palette.onSecondary
-    val OnSecondaryVariant = palette.onSecondaryVariant
+    val Secondary get() = accentPalette.secondary
+    val SecondaryVariant get() = accentPalette.secondaryVariant
+    val OnSecondary get() = accentPalette.onSecondary
+    val OnSecondaryVariant get() = accentPalette.onSecondaryVariant
 
     val TextPrimary = NuvioPrimitives.white
     val TextSecondary = NuvioPrimitives.neutral400
@@ -134,8 +145,8 @@ class NuvioColorScheme(
     val TextDisabled = NuvioPrimitives.neutral700
     val TextInverse = NuvioPrimitives.neutral925
 
-    val FocusRing = palette.focusRing
-    val FocusBackground = palette.focusBackground
+    val FocusRing get() = accentPalette.focusRing
+    val FocusBackground get() = accentPalette.focusBackground
     val FocusContent = NuvioPrimitives.white
     val FocusScrim = NuvioPrimitives.black.copy(alpha = 0.32f)
 
@@ -151,7 +162,7 @@ class NuvioColorScheme(
     val Premium = NuvioPrimitives.premium
 
     val Border = NuvioPrimitives.neutral750
-    val BorderFocused = FocusRing
+    val BorderFocused get() = FocusRing
     val BorderMuted = NuvioPrimitives.neutral750.copy(alpha = 0.58f)
 
     val Scrim = NuvioPrimitives.black.copy(alpha = 0.62f)
@@ -179,7 +190,7 @@ class NuvioColorScheme(
         divider = Divider
     )
 
-    val text = NuvioTextColors(
+    val text get() = NuvioTextColors(
         primary = TextPrimary,
         secondary = TextSecondary,
         tertiary = TextTertiary,
@@ -190,7 +201,7 @@ class NuvioColorScheme(
         metadata = TextSecondary
     )
 
-    val focus = NuvioFocusColors(
+    val focus get() = NuvioFocusColors(
         ring = FocusRing,
         background = FocusBackground,
         content = FocusContent,
@@ -198,7 +209,7 @@ class NuvioColorScheme(
         scrim = FocusScrim
     )
 
-    val selection = NuvioSelectionColors(
+    val selection get() = NuvioSelectionColors(
         background = Secondary,
         foreground = OnSecondary,
         border = SecondaryVariant,
@@ -206,7 +217,7 @@ class NuvioColorScheme(
         mutedForeground = TextPrimary
     )
 
-    val media = NuvioMediaColors(
+    val media get() = NuvioMediaColors(
         heroScrim = Scrim,
         imageScrim = ImageScrim,
         posterFallback = PosterFallback,
@@ -244,7 +255,7 @@ class NuvioColorScheme(
         mdblist = NuvioPrimitives.mdblist
     )
 
-    val contrastPairs = listOf(
+    val contrastPairs get() = listOf(
         NuvioContrastPair(TextPrimary, Background),
         NuvioContrastPair(TextPrimary, BackgroundCard),
         NuvioContrastPair(TextSecondary, Background),
