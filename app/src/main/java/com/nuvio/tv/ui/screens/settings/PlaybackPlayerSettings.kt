@@ -202,6 +202,7 @@ internal fun PlaybackPlayerInterfaceSection(
         onToggle = { onUpdate { setChapterTitleEnabled(!settings.chapterTitleEnabled) } },
         enabled = internalPlayer && settings.exoChaptersEnabled
     )
+    SeekrSettingsRow()
 }
 
 @Composable

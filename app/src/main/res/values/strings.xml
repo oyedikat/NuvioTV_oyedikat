@@ -3673,4 +3673,15 @@
     <string name="home_row_style_top10_landscape">Top 25 – landscape</string>
     <string name="home_row_style_timeline">Timeline – portrait</string>
     <string name="home_row_style_timeline_landscape">Timeline – landscape</string>
+    <string name="seekr_title">Seek previews (Seekr)</string>
+    <string name="seekr_subtitle">Shows a scene thumbnail while you fast-forward or rewind. Needs your free Seekr key from seekr.tv.</string>
+    <string name="seekr_on">On</string>
+    <string name="seekr_no_key">No key</string>
+    <string name="seekr_dialog_subtitle">Paste your personal API key from seekr.tv. Leave it empty to turn previews off.</string>
+    <string name="seekr_placeholder">Seekr API key</string>
+    <string name="seekr_invalid">Seekr rejected this key</string>
+    <string name="seekr_unverified">Saved; Seekr could not be reached to check the key</string>
+    <string name="seekr_saved">Seekr key saved</string>
+    <string name="seekr_clear">Clear</string>
+    <string name="seekr_save">Save</string>
 </resources>

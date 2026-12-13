@@ -3602,4 +3602,15 @@
     <string name="home_row_style_top10_landscape">Top 25 – yatay</string>
     <string name="home_row_style_timeline">Zaman çizelgesi – dikey</string>
     <string name="home_row_style_timeline_landscape">Zaman çizelgesi – yatay</string>
+    <string name="seekr_title">Sarma önizlemesi (Seekr)</string>
+    <string name="seekr_subtitle">İleri ya da geri sararken sahnenin küçük resmini gösterir. seekr.tv\'den alacağın ücretsiz anahtar gerekir.</string>
+    <string name="seekr_on">Açık</string>
+    <string name="seekr_no_key">Anahtar yok</string>
+    <string name="seekr_dialog_subtitle">seekr.tv\'deki kişisel API anahtarını yapıştır. Önizlemeyi kapatmak için boş bırak.</string>
+    <string name="seekr_placeholder">Seekr API anahtarı</string>
+    <string name="seekr_invalid">Seekr bu anahtarı kabul etmedi</string>
+    <string name="seekr_unverified">Kaydedildi; anahtarı doğrulamak için Seekr\'a ulaşılamadı</string>
+    <string name="seekr_saved">Seekr anahtarı kaydedildi</string>
+    <string name="seekr_clear">Temizle</string>
+    <string name="seekr_save">Kaydet</string>
 </resources>
